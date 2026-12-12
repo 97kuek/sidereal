@@ -3,10 +3,10 @@ import { articlePath } from "./articles";
 import { SITE, absoluteUrl } from "./site";
 
 /** Article の JSON-LD。URL系は Astro.site があるときだけ入れる */
-export function articleJsonLd(entry: Article, site: URL | undefined): Record<string, unknown> {
+export function articleJsonLd(entry: Article, site: URL | undefined, src = entry.data.cover?.src): Record<string, unknown> {
   const d = entry.data;
   const url = absoluteUrl(articlePath(entry), site);
-  const image = d.cover ? absoluteUrl(d.cover.src, site) : undefined;
+  const image = src ? absoluteUrl(src, site) : undefined;
   const org = { "@type": "Organization", name: SITE.name, ...(site ? { url: site.href } : {}) };
   return {
     "@context": "https://schema.org",

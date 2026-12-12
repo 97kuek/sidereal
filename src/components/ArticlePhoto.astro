@@ -18,14 +18,15 @@ const width = thumb ? 320 : href ? 800 : 1440;
 <figure id={id} class:list={["article-photo", thumb && "article-photo--thumb", !href && "figure figure--inline"]}>
   <a href={href ?? photo.original} tabindex={href ? -1 : undefined} aria-hidden={thumb ? "true" : undefined}>
     {photo.meta ? (
-      <Image src={photo.meta} alt={thumb ? "" : alt ?? photo.title} width={width} quality={93} loading="lazy" />
+      <Image src={photo.meta} alt={thumb ? "" : alt ?? photo.title} width={Math.min(photo.width, width)} quality={92} loading="lazy" />
     ) : (
       <img src={photo.original} width={photo.width} height={photo.height} alt={thumb ? "" : alt ?? photo.title} loading="lazy" decoding="async" />
     )}
   </a>
   <figcaption>
     {no && <span class="fig-no">{no}</span>}<slot />
-    <span class="credit" style="display:block"><a href={photo.source}>{photo.title}</a>　{photo.credit}
-    {photo.esa && <>　<a href={CC_BY}>CC BY 4.0</a></>}</span>
+    <span class="credit" style="display:block"><a href={photo.source}>{photo.title}</a>　{photo.shortCredit}
+    {photo.ccBy && <>　<a href={CC_BY}>CC BY 4.0</a></>}</span>
+    {photo.shortCredit !== photo.credit && <details class="credit"><summary>観測チーム</summary>{photo.credit.slice(photo.shortCredit.length).trim()}</details>}
   </figcaption>
 </figure>

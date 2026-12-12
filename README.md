@@ -20,6 +20,12 @@ SITE_URL=https://97kuek.github.io/sidereal/ npm run build
 
 mainへの更新時にGitHub Actionsでビルドし、distの内容をGitHub Pagesに配信します。SITE_URLを指定しないビルドはローカル確認用です。
 
+## 動画・音声と連続写真
+
+- [月からの地球の出](https://svs.gsfc.nasa.gov/4129/)はNASA’s Scientific Visualization Studio / Ernie Wrightによる再現映像です。無音の1080p版からポスターを抜き出しています。
+- [火星の風](https://science.nasa.gov/resource/perseverance-rovers-supercam-records-wind-on-mars/)の録音はNASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaeroによるものです。
+- [火星の日没](https://science.nasa.gov/photojournal/sunset-sequence-in-mars-gale-crater-animation/)はNASA/JPL-Caltech/MSSS/Texas A&M Univ.によるPIA19401の4枚を順に表示します。
+
 ## 写真と出典
 
 - 表紙にはハッブル宇宙望遠鏡が撮影した[土星](https://esahubble.org/images/heic1917a/)と[木星](https://esahubble.org/images/heic2017a/)を使用しています。各写真の撮影者とライセンスは表紙に記載しています。

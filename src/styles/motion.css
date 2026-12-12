@@ -4,9 +4,6 @@
 
 /* ---------- ページ間遷移（Cross-document View Transitions） ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
 
 /* 通常：印刷面の短いクロスフェード（移動・拡大なし） */
 ::view-transition-old(root),

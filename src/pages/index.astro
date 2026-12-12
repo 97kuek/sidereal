@@ -3,9 +3,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleGallery from "../components/ArticleGallery.astro";
 import SkyCover from "../components/SkyCover.astro";
 import DeepField from "../components/DeepField.astro";
-import { getPublishedArticles } from "../lib/articles";
+import { getPublishedArticles, pickFeatured } from "../lib/articles";
 import { SITE } from "../lib/site";
 const articles = await getPublishedArticles();
+const feature = pickFeatured(articles);
 ---
 <BaseLayout
   title={`${SITE.name}｜${SITE.tagline}`}
@@ -17,5 +18,6 @@ const articles = await getPublishedArticles();
 >
   <SkyCover />
   <DeepField />
-  <ArticleGallery articles={articles} variant="home" />
+  {feature && <ArticleGallery articles={[feature]} variant="feature" />}
+  <ArticleGallery articles={articles.filter(a=>a !== feature)} variant="home" />
 </BaseLayout>

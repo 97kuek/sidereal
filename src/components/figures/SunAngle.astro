@@ -1,0 +1,273 @@
+---
+import Button from "../ui/Button.astro";
+import Range from "../ui/Range.astro";
+/* 夏と冬：同じ幅の平行な太陽光が水平な地面に当たるとき、照らされる幅がどう変わるかの模式図。
+   幾何：光の束の幅を w、太陽の高さを h とすると、照らされる幅 L = w / sin h。
+   地面の同じ広さが受ける光は sin h 倍（真上から照らすときを1とする）。
+   ボタンは東京（北緯35.7°）の南中高度 90° − 35.7° ± 23.4° を整数に丸めた値。 */
+const id = "sun-angle";
+const capId = `${id}-caption`;
+const presets = [
+  { deg: 78, label: "夏至" },
+  { deg: 54, label: "春分・秋分" },
+  { deg: 31, label: "冬至" },
+];
+const init = 54;
+---
+<figure class="figure sun-angle" id={id} aria-labelledby={capId} data-sun-angle data-init={init}>
+  <div class="chart">
+    <div class="sun-angle__stage" data-stage aria-hidden="true" data-js-only hidden></div>
+
+    <p class="sun-angle__status" data-status data-js-only hidden></p>
+
+    <div class="sun-angle__control pico" data-js-only hidden>
+      <label for={`${id}-deg`}>太陽の高さ（地平線からの角度）</label>
+      <Range id={`${id}-deg`} min="15" max="90" step="1" value={String(init)} data-deg />
+    </div>
+
+    <div class="sun-angle__presets pico" role="group" aria-labelledby={`${id}-presets`} data-js-only hidden>
+      <span id={`${id}-presets`}>東京の正午ごろ</span>
+      {presets.map((p) => (
+        <Button data-preset={p.deg} aria-pressed={p.deg === init ? "true" : "false"}>{p.label}</Button>
+      ))}
+    </div>
+  </div>
+
+  <figcaption id={capId}>光の束の太さを一定にして、太陽の高さだけを変えた。季節を選ぶと、東京で太陽が最も高くなる角度に動く。雲や空気による光の弱まりは含まない。
+    <noscript>JavaScriptが無効なため、図は表示されません。</noscript>
+    <span class="credit" style="display:block">作図：SIDEREAL</span>
+  </figcaption>
+</figure>
+
+<style>
+  .sun-angle {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .sun-angle__stage { width: 100%; }
+  .sun-angle__stage :global(svg) {
+    display: block;
+    width: 100%;
+    height: auto;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .sun-angle__status {
+    min-height: 3.2em; /* 2行分を確保し、数値が変わっても下のスライダーを動かさない */
+    margin: 0.4rem 0 0;
+    font: var(--type-small)/1.6 var(--font);
+    color: var(--ink-2);
+  }
+  .sun-angle__status :global(b) { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .sun-angle__control { margin-top: 0.6rem; }
+  .sun-angle__control label {
+    display: block;
+    font-size: var(--type-small);
+    color: var(--ink-2);
+  }
+  .sun-angle__control :global(input[type="range"]) { display: block; width: 100%; }
+  .sun-angle__presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0.4rem 0 1rem;
+  }
+  .sun-angle__presets > span {
+    flex: 1 0 100%;
+    font-size: var(--type-small);
+    color: var(--ink-2);
+  }
+
+  /* 線画（JSで描くので :global） */
+  .sun-angle__stage :global(text) {
+    font-family: var(--font);
+    font-size: var(--type-small);
+    fill: var(--ink-2);
+    dominant-baseline: central;
+  }
+  .sun-angle__stage :global(.sa-ground) { stroke: var(--ink); stroke-width: 1; }
+  .sun-angle__stage :global(.sa-hatch) { stroke: var(--ink-3); stroke-width: 0.75; }
+  .sun-angle__stage :global(.sa-beam) { fill: var(--accent); fill-opacity: 0.13; stroke: none; }
+  .sun-angle__stage :global(.sa-edge) { stroke: var(--accent); stroke-width: 1.2; }
+  .sun-angle__stage :global(.sa-ray) { stroke: var(--accent); stroke-width: 1; }
+  .sun-angle__stage :global(.sa-lit) { stroke: var(--accent); stroke-width: 3.5; }
+  .sun-angle__stage :global(.sa-dim) { stroke: var(--ink); stroke-width: 1; fill: none; }
+  .sun-angle__stage :global(.sa-arc) { stroke: var(--ink-2); stroke-width: 1; fill: none; }
+  .sun-angle__stage :global(.sa-track) { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 4; fill: none; }
+  .sun-angle__stage :global(.sa-sun) { fill: var(--accent); }
+  .sun-angle__stage :global(.sa-strong) { fill: var(--ink); }
+  .sun-angle__stage :global([data-hit]) { cursor: grab; touch-action: none; pointer-events: all; }
+  .sun-angle__stage :global(circle[data-hit]) { fill: transparent; }
+  .sun-angle__stage :global(path[data-hit]) { fill: none; stroke: transparent; stroke-width: 32; pointer-events: stroke; }
+  .sun-angle__stage.is-dragging :global([data-hit]) { cursor: grabbing; }
+</style>
+
+<script>
+  import { motion } from "../../lib/motion";
+  import { createFigureTween } from "../../scripts/figure-motion";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const MIN = 15, MAX = 90;
+  const RAD = Math.PI / 180;
+  const f = (n: number) => n.toFixed(1);
+  const clamp = (v: number) => Math.max(MIN, Math.min(MAX, v));
+  const ratioText = (h: number) => (1 / Math.sin(h * RAD)).toFixed(1);
+  const pct = (h: number) => Math.round(Math.sin(h * RAD) * 100);
+
+  document.querySelectorAll<HTMLElement>("[data-sun-angle]").forEach((fig) => {
+    const stage = fig.querySelector<HTMLElement>("[data-stage]");
+    const input = fig.querySelector<HTMLInputElement>("[data-deg]");
+    const status = fig.querySelector<HTMLElement>("[data-status]");
+    const buttons = [...fig.querySelectorAll<HTMLButtonElement>("[data-preset]")];
+    if (!stage || !input || !status) return;
+    fig.querySelectorAll<HTMLElement>("[data-js-only]").forEach((n) => { n.hidden = false; });
+
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("focusable", "false");
+    stage.append(svg);
+    const tween = createFigureTween();
+
+    let W = 0;
+    let shown = Number(input.value) || Number(fig.dataset.init) || 54; // 表示中の角度（補間中は小数）
+    let g = { m: 0, w: 0, x0: 0, gy: 0, Rs: 0, s: 0, H: 0 };
+
+    function layout() {
+      const m = 12;
+      const w = Math.min((W - 2 * m) * Math.sin(MIN * RAD), 120); // 最も低い太陽でも照らされる幅が収まる
+      const Rs = Math.min(W / 2 - m - 12, 190);                      // 太陽の円が動く弧の半径
+      const gy = 24 + Rs;
+      g = { m, w, x0: W / 2, gy, Rs, s: Rs * 0.58, H: gy + 62 };
+    }
+
+    function draw(h: number) {
+      const { m, w, x0, gy, Rs, s, H } = g;
+      const a = h * RAD;
+      const dx = Math.cos(a), dy = Math.sin(a);      // 光の進む向き（右下）
+      const nx = Math.sin(a), ny = -Math.cos(a);     // 束に垂直な向き
+      const half = w / 2;
+      const L = w / Math.sin(a);
+      const gl = x0 - L / 2, gr = x0 + L / 2;
+      const at = (dist: number, off: number) => ({ x: x0 - dist * dx + off * nx, y: gy - dist * dy + off * ny });
+
+      // 光の束：太陽の手前で切った断面から地面まで
+      const cut = Rs - 18;
+      const u1 = at(cut, -half), u2 = at(cut, half);
+      const beam = `<path class="sa-beam" d="M${f(u1.x)} ${f(u1.y)}L${f(u2.x)} ${f(u2.y)}L${f(gr)} ${f(gy)}L${f(gl)} ${f(gy)}Z"/>` +
+        `<line class="sa-edge" x1="${f(u1.x)}" y1="${f(u1.y)}" x2="${f(gl)}" y2="${f(gy)}"/>` +
+        `<line class="sa-edge" x1="${f(u2.x)}" y1="${f(u2.y)}" x2="${f(gr)}" y2="${f(gy)}"/>`;
+      const rays = [-1 / 3, 0, 1 / 3].map((k) => {
+        const p = at(cut, k * w);
+        const hitX = x0 + (k * w) / Math.sin(a);
+        return `<line class="sa-ray" x1="${f(p.x)}" y1="${f(p.y)}" x2="${f(hitX)}" y2="${f(gy)}" marker-end="url(#sun-angle-arrow)"/>`;
+      }).join("");
+
+      // 束の断面の寸法線「光の幅 1」
+      const c1 = at(s, -half), c2 = at(s, half);
+      const tick = (p: { x: number; y: number }) =>
+        `M${f(p.x - 4 * dx)} ${f(p.y - 4 * dy)}L${f(p.x + 4 * dx)} ${f(p.y + 4 * dy)}`;
+      const lab = at(s, half + 12);
+      const section = `<path class="sa-dim" d="M${f(c1.x)} ${f(c1.y)}L${f(c2.x)} ${f(c2.y)}${tick(c1)}${tick(c2)}"/>` +
+        `<text x="${f(lab.x)}" y="${f(lab.y)}" text-anchor="${nx > 0.5 ? "start" : "middle"}">光の幅 <tspan class="sa-strong">1</tspan></text>`;
+
+      // 地面・照らされた部分・その寸法線
+      let hatch = "";
+      for (let x = m + 6; x <= W - m; x += 9) hatch += `M${f(x)} ${f(gy + 1)}l-6 7`;
+      const dimY = gy + 22;
+      const ground = `<path class="sa-hatch" d="${hatch}"/>` +
+        `<line class="sa-ground" x1="${m}" x2="${f(W - m)}" y1="${f(gy)}" y2="${f(gy)}"/>` +
+        `<line class="sa-lit" x1="${f(gl)}" x2="${f(gr)}" y1="${f(gy)}" y2="${f(gy)}"/>` +
+        `<path class="sa-dim" d="M${f(gl)} ${f(dimY)}L${f(gr)} ${f(dimY)}M${f(gl)} ${f(dimY - 5)}l0 10M${f(gr)} ${f(dimY - 5)}l0 10"/>` +
+        `<text x="${f(x0)}" y="${f(gy + 44)}" text-anchor="middle">照らされる幅 <tspan class="sa-strong">${ratioText(h)}</tspan></text>`;
+
+      // 角度：中央の光線と地面のなす角
+      const ra = 34;
+      const la = Math.max(h / 2, 12) * RAD;
+      const angle = `<path class="sa-arc" d="M${f(x0 - ra)} ${f(gy)}A${ra} ${ra} 0 0 1 ${f(x0 - ra * dx)} ${f(gy - ra * dy)}"/>` +
+        `<text x="${f(x0 - (ra + 8) * Math.cos(la))}" y="${f(gy - (ra + 8) * Math.sin(la))}" text-anchor="end">${Math.round(h)}°</text>`;
+
+      // 太陽が動ける弧と太陽
+      const t0 = { x: x0 - Rs * Math.cos(MIN * RAD), y: gy - Rs * Math.sin(MIN * RAD) };
+      const trackD = `M${f(t0.x)} ${f(t0.y)}A${f(Rs)} ${f(Rs)} 0 0 1 ${f(x0)} ${f(gy - Rs)}`;
+      const sun = at(Rs, 0);
+      const sunSvg = `<path class="sa-track" d="${trackD}"/>` +
+        `<circle class="sa-sun" cx="${f(sun.x)}" cy="${f(sun.y)}" r="9"/>` +
+        `<path data-hit="track" d="${trackD}"/>` +
+        `<circle data-hit="sun" cx="${f(sun.x)}" cy="${f(sun.y)}" r="22"/>`;
+
+      svg.setAttribute("viewBox", `0 0 ${W} ${f(H)}`);
+      svg.innerHTML =
+        `<defs><marker id="sun-angle-arrow" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="7" markerHeight="7" orient="auto">` +
+        `<path d="M0 0L8 4L0 8Z" style="fill:var(--accent)"/></marker></defs>` +
+        beam + rays + ground + angle + section + sunSvg;
+    }
+
+    const update = (h: number) => {
+      shown = h;
+      if (!W) return;
+      draw(h);
+      const deg = Math.round(h);
+      status.innerHTML = `地面が受ける光は真上からの光の<b>${pct(h)}%</b>`;
+      input.setAttribute("aria-valuetext", `${deg}度。照らされる幅は${ratioText(h)}倍、受ける光は真上の${pct(h)}%`);
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.preset) === deg)));
+    }
+
+    const setDeg = (v: number) => {
+      const deg = Math.round(clamp(v));
+      tween.cancel();
+      input.value = String(deg);
+      if (deg !== shown) update(deg);
+    }
+
+    // ---- 操作 ----
+    input.addEventListener("input", () => setDeg(Number(input.value)));
+    input.addEventListener("keydown", (e) => {
+      if (e.key !== "PageUp" && e.key !== "PageDown") return;
+      e.preventDefault();
+      setDeg(Number(input.value) + (e.key === "PageUp" ? 10 : -10));
+    });
+
+    buttons.forEach((b) => b.addEventListener("click", () => {
+      const to = Number(b.dataset.preset);
+      const from = shown;
+      input.value = String(to);
+      tween.run({
+        duration: motion.figure,
+        ease: motion.standard,
+        update: (p) => update(from + (to - from) * p),
+        complete: () => update(to),
+      });
+    }));
+
+    let dragging = false;
+    function follow(e: PointerEvent) {
+      const r = svg.getBoundingClientRect();
+      const k = W / r.width;
+      const px = (e.clientX - r.left) * k, py = (e.clientY - r.top) * k;
+      const deg = Math.atan2(g.gy - py, g.x0 - px) / RAD; // 中央の光線が地面に当たる点から見た太陽の方向
+      setDeg(deg < 0 ? (deg < -90 ? MAX : MIN) : deg);
+    }
+    svg.addEventListener("pointerdown", (e) => {
+      if (!(e.target as Element).closest("[data-hit]") || e.button > 0) return;
+      dragging = true;
+      svg.setPointerCapture(e.pointerId);
+      stage.classList.add("is-dragging");
+      e.preventDefault();
+      follow(e);
+    });
+    svg.addEventListener("pointermove", (e) => { if (dragging) follow(e); });
+    const end = () => { dragging = false; stage.classList.remove("is-dragging"); };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", end);
+    svg.addEventListener("lostpointercapture", end);
+
+    new ResizeObserver(() => {
+      const w = Math.round(stage.clientWidth);
+      if (!w || w === W) return;
+      W = w;
+      layout();
+      update(shown);
+    }).observe(stage);
+  });
+</script>

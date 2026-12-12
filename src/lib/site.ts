@@ -1,7 +1,7 @@
 export const SITE = {
   name: "SIDEREAL",
   tagline: "宇宙と観測の雑誌",
-  description: "宇宙と観測の雑誌。観測画像と図を手がかりに、天体の見え方を読み解く。",
+  description: "昼の月や火星の夕焼け、星がまたたく理由を、観測写真や映像、動かせる図で紹介する宇宙と天文の雑誌。",
   editor: "SIDEREAL編集部",
   lang: "ja",
   locale: "ja_JP",

@@ -9,6 +9,52 @@ export const terms: {
   photo?: { slug: string; caption: string; alt: string };
 }[] = [
   {
+    id: "quarter-moon",
+    name: "上弦と下弦",
+    reading: "じょうげんとかげん",
+    group: "月と星空の観察",
+    description: "新月から満月へと満ちていく途中の半月が上弦、満月から新月へと欠けていく途中の半月が下弦。上弦は夕方、下弦は明け方に空高く見える。",
+    source: "https://science.nasa.gov/moon/moon-phases/",
+    sourceLabel: "NASA",
+    photo: {
+      slug: "half-moon",
+      caption: "上弦の月。北を上にした図では右半分が明るい。",
+      alt: "右半分が明るい半月。"
+    }
+  },
+  {
+    id: "celestial-pole",
+    name: "天の北極と天の南極",
+    reading: "てんのほっきょくとてんのなんきょく",
+    group: "月と星空の観察",
+    description: "地球が回る軸を両端から空に延ばした先。北極側が天の北極、南極側が天の南極だ。地上から長い時間星を追うと、これらの点を中心に星が回って見える。",
+    source: "https://science.nasa.gov/solar-system/skywatching/what-is-the-north-star-and-how-do-you-find-it/",
+    sourceLabel: "NASA",
+    photo: {
+      slug: "la-silla",
+      caption: "チリの天文台から見た南の空。星の光の跡をたどると、天の南極の位置が分かる。",
+      alt: "ドームの上で星の光の筋が同心円状に並ぶ。"
+    }
+  },
+  {
+    id: "meteor",
+    name: "流星",
+    reading: "りゅうせい",
+    group: "月と星空の観察",
+    description: "流れ星のこと。宇宙から来た小さな粒が高速で地球の大気に飛び込み、周りの空気や粒から蒸発した物質が光る現象だ。燃え尽きずに地上に届いたかけらは隕石と呼ぶ。",
+    source: "https://www.nao.ac.jp/astro/basic/meteor-shower.html",
+    sourceLabel: "国立天文台"
+  },
+  {
+    id: "iss",
+    name: "国際宇宙ステーション（ISS）",
+    reading: "こくさいうちゅうすてーしょん",
+    group: "月と星空の観察",
+    description: "地上約400キロの高さで地球を回る、人が暮らせる実験施設。地球を約90分で一周する。日の入り後や日の出前には、反射した太陽の光が地上から見えることもある。",
+    source: "https://iss.jaxa.jp/iss/map/guide.html",
+    sourceLabel: "JAXA"
+  },
+  {
     id: "light-wave",
     name: "光と波長",
     reading: "ひかりとはちょう",

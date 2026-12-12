@@ -1,0 +1,71 @@
+---
+import Range from "../ui/Range.astro";
+import { sitePath } from "../../lib/site";
+interface Props { kind: "earthrise" | "sunset" | "wind" }
+const { kind } = Astro.props;
+---
+<figure class="observation" data-observation={kind}>
+  {kind === "earthrise" && <>
+    <video controls preload="none" playsinline width="1920" height="1080"
+      poster={sitePath("/media/earthrise-poster.jpg")} aria-label="月の地平線から地球が昇る再現映像（無音）"
+      src={sitePath("/media/earthrise.mp4")}>
+      <a href={sitePath("/media/earthrise.mp4")}>再現映像を開く</a>
+    </video>
+    <figcaption>月の地平線から青い地球が少しずつ姿を現す。NASAがアポロ8号の軌道と月の地形をもとに再現した映像。2分5秒、音声なし。
+      <span class="credit"><a href="https://svs.gsfc.nasa.gov/4129/">NASA’s Scientific Visualization Studio / Ernie Wright</a></span>
+    </figcaption>
+  </>}
+  {kind === "sunset" && <>
+    <div class="sequence">
+      <div class="frames">
+        {[1,2,3,4].map(n => <img src={sitePath("/media/sunset-"+n+".png")} alt={"火星の日没の連続写真、"+n+"枚目"} width="319" height="256" loading="lazy" />)}
+      </div>
+      <div class="pico sequence-control" hidden>
+        <label for="sunset-frame">日没の6分51秒</label>
+        <output for="sunset-frame">1 / 4</output>
+        <Range id="sunset-frame" min="1" max="4" value="1" step="1" aria-label="日没の連続写真を送る" />
+      </div>
+    </div>
+    <figcaption>最初の写真から6分51秒後、太陽は地平線の下に沈んだ。色は人の目で見たときに近づけてある。
+      <span class="credit"><a href="https://science.nasa.gov/photojournal/sunset-sequence-in-mars-gale-crater-animation/">PIA19401</a>　NASA/JPL-Caltech/MSSS/Texas A&amp;M Univ.（連続写真を分割）</span>
+    </figcaption>
+  </>}
+  {kind === "wind" && <>
+    <audio controls preload="none" aria-label="火星の風の音、約40秒" src={sitePath("/media/mars-wind.mp3")}>
+      <a href={sitePath("/media/mars-wind.mp3")}>火星の風の音を聴く</a>
+    </audio>
+    <figcaption>低い音が強くなったり弱くなったりする。別の探査車パーサヴィアランスが、2021年2月22日にジェゼロ・クレーターで録音した風の音。約40秒。
+      <span class="credit"><a href="https://science.nasa.gov/resource/perseverance-rovers-supercam-records-wind-on-mars/">NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaero</a></span>
+    </figcaption>
+  </>}
+</figure>
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>(".sequence")) {
+    const input = root.querySelector("input")!;
+    const output = root.querySelector("output")!;
+    const frames = root.querySelectorAll("img");
+    function update() {
+      frames.forEach((img, i) => { img.hidden = i + 1 !== Number(input.value); });
+      output.value = input.value + " / " + frames.length;
+      input.setAttribute("aria-valuetext", frames.length + "枚中" + input.value + "枚目");
+    }
+    input.addEventListener("input", update);
+    update();
+    root.querySelector<HTMLElement>(".sequence-control")!.hidden = false;
+  }
+</script>
+<style>
+  .observation { max-width: calc(var(--measure) + 2 * var(--gutter)); margin: 2rem auto; padding-inline: var(--gutter); }
+  video, audio { display: block; width:100%; color-scheme:dark; }
+  video { height:auto; background:black; }
+  :global(html[data-theme="light"]) audio { color-scheme:light; }
+  figcaption { font-size:var(--type-small); line-height:1.8; margin-top:.7rem; color:var(--ink-2); }
+  .credit { display:block; margin-top:.4rem; overflow-wrap:anywhere; }
+  .sequence { display:grid; grid-template-columns: minmax(0,319px) minmax(0,1fr); gap:1.5rem; align-items:center; }
+  .sequence-control { display:grid; grid-template-columns:1fr auto; gap:.6rem; }
+  .sequence-control label, .sequence-control output { font:var(--type-small)/1.5 var(--font); color:var(--ink); }
+  .sequence-control :global(input) { grid-column:1/-1; width:100%; }
+  .sequence-control[hidden], img[hidden] { display:none; }
+  .frames { max-width:319px; margin-inline:auto; }
+  @media(max-width:640px) { .sequence { grid-template-columns:1fr; gap:1rem; } }
+</style>

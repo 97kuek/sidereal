@@ -2,7 +2,7 @@
   import PhotoSwipe from "photoswipe";
   import "photoswipe/style.css";
 
-  const EXCLUDE = ".compare, [data-compare], .figure--compare, .figure--chart, [data-moon-size], [role='slider']";
+  const EXCLUDE = "[data-observation], .compare, [data-compare], .figure--compare, .figure--chart, [data-moon-size], [role='slider']";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
   type Item = { img: HTMLImageElement; link: HTMLAnchorElement | null; src: string };

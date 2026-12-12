@@ -1,1 +1,74 @@
-[]
+[
+  {
+    "slug": "apollo-8-earthrise",
+    "title": "アポロ8号が見た「地球の出」",
+    "source": "https://science.nasa.gov/resource/apollo-8s-iconic-earthrise/",
+    "image": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/a/AS08-14-2383_2-1.jpg",
+    "credit": "NASA/Bill Anders",
+    "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+    "slug": "curiosity-mont-mercou",
+    "title": "火星のモン・メルクーで自撮りするキュリオシティ",
+    "source": "https://science.nasa.gov/photojournal/curiositys-selfie-at-mont-mercou/",
+    "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia24/pia24543/PIA24543.jpg?w=1280&h=844&fit=clip",
+    "credit": "NASA/JPL-Caltech/MSSS",
+    "terms": "https://www.jpl.nasa.gov/jpl-image-use-policy/"
+  },
+  {
+    "slug": "half-moon",
+    "title": "上弦の月（観測データによる再現）",
+    "credit": "NASA’s Scientific Visualization Studio / Ernie Wright",
+    "source": "https://svs.gsfc.nasa.gov/5587/",
+    "image": "https://svs.gsfc.nasa.gov/vis/a000000/a005500/a005587/frames/3840x2160_16x9_30p/plain/moon.0606.tif",
+    "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+    "slug": "mars-blue",
+    "title": "ゲール・クレーターに沈む太陽",
+    "credit": "NASA/JPL-Caltech/MSSS/Texas A&M Univ.",
+    "source": "https://science.nasa.gov/photojournal/sunset-sequence-in-mars-gale-crater-animation/",
+    "image": "https://assets.science.nasa.gov/content/dam/science/psd/photojournal/pia/pia19/pia19401/PIA19401.jpg",
+    "terms": "https://www.jpl.nasa.gov/jpl-image-use-policy/"
+  },
+  {
+    "slug": "moon-rise",
+    "title": "木々の上に昇る満月",
+    "credit": "NASA/Bill Dunford",
+    "source": "https://science.nasa.gov/solar-system/moon/the-moon-illusion-why-does-the-moon-look-so-big-sometimes/",
+    "image": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/06/Moon-Rising_CreditBillDunford_1600.jpg",
+    "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+    "slug": "sun-disk",
+    "title": "太陽観測衛星SOHOが紫外線で捉えた太陽",
+    "credit": "ESA/NASA/SOHO",
+    "source": "https://science.nasa.gov/photojournal/handle-shaped-prominence/",
+    "image": "https://science.nasa.gov/wp-content/uploads/2023/05/pia03149-copy.jpg",
+    "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+    "slug": "iss-orbit",
+    "title": "国際宇宙ステーション（2021年）",
+    "credit": "NASA",
+    "source": "https://www.nasa.gov/international-space-station/",
+    "image": "https://www.nasa.gov/wp-content/uploads/2023/02/International-Space-Station-in-2021.jpg",
+    "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+    "slug": "perseids",
+    "title": "宇宙から見た流れ星",
+    "credit": "NASA/Ron Garan",
+    "source": "https://science.nasa.gov/resource/looking-down-on-a-shooting-star/",
+    "image": "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/l/LookingDownStar.jpg",
+    "terms": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
+  },
+  {
+    "slug": "la-silla",
+    "title": "南の空に残る星の光の跡（チリ）",
+    "credit": "ESO/J. Pérez",
+    "source": "https://www.eso.org/public/images/scpstartrails2/",
+    "image": "https://cdn.eso.org/images/large/scpstartrails2.jpg",
+    "terms": "https://www.eso.org/public/outreach/copyright/"
+  }
+]

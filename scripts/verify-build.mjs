@@ -9,6 +9,12 @@ const articleFiles = files.filter(n => n !== "index.html" && n !== "glossary.htm
 const read = name => readFileSync('dist/' + name, 'utf8');
 const html = new Map(files.map(name => [name, read(name)]));
 assert(html.has('index.html'));
+const published = ["pillars-of-creation.html","infrared-color.html","daytime-moon.html","mars-sunset.html","twinkling-stars.html","moon-illusion.html","winter-sun.html","iss-shadow.html","shooting-stars.html","star-trails.html","earthrise-orbit.html","rover-selfie.html"];
+for (const article of published) assert(html.has(article), 'Missing article: ' + article);
+for (const file of ["earthrise.mp4","earthrise-poster.jpg","mars-wind.mp3","sunset-1.png","sunset-2.png","sunset-3.png","sunset-4.png"]) {
+  assert(existsSync('dist/media/'+file),file);
+  assert([...html.values()].some(body=>body.includes('/media/'+file)),'Unused media: '+file);
+}
 const sitemap = process.env.SITE_URL ? read('sitemap-0.xml') : '';
 const rss = process.env.SITE_URL ? read('rss.xml') : '';
 for (const [name, body] of html) {
@@ -20,7 +26,7 @@ for (const [name, body] of html) {
   } else {
     assert(body.includes('name="robots" content="noindex"'), name + ' robots');
   }
-  for (const [, value] of body.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+  for (const [, value] of body.matchAll(/\s(?:href|src|poster)="([^"]+)"/g)) {
     const link = new URL(value, url);
     if (link.origin !== origin) continue;
     assert(link.pathname.startsWith(root.pathname), name + ' base ' + value);

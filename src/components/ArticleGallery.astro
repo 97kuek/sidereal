@@ -6,24 +6,18 @@ import TagLinks from "./TagLinks.astro";
 
 interface Props {
   articles: Article[];
-  variant: "home" | "related";
+  variant: "home" | "feature" | "related";
 }
 const { articles, variant } = Astro.props;
-const home = variant === "home";
+const home = variant !== "related";
 const now = new Date();
 
-// 特集は冒頭の1枚だけ。重複は除く（下書きの有無で件数は変わる）
-const seen = new Set<string>();
-const unique = articles.filter((a) => !seen.has(a.id) && seen.add(a.id));
-const featured = home ? unique.find((a) => a.data.featured) : undefined;
-const list = (featured ? [featured, ...unique.filter((a) => a !== featured)] : unique)
-  .slice(0, home ? undefined : 3);
-
+const list = home ? articles : articles.slice(0, 3);
 const slides = await Promise.all(
   list.map(async (a) => {
     const slug = a.data.thumbnail ?? (a.data.featured ? "weic2218d" : undefined);
     const href = articlePath(a);
-    const isFeatured = a === featured;
+    const isFeatured = variant === "feature";
     const photoHref = isFeatured && a.data.figureLink ? `${href}#${a.data.figureLink.id}` : href;
     return {
       a,
@@ -36,17 +30,17 @@ const slides = await Promise.all(
   }),
 );
 const Wrap = home ? "section" : "aside";
-const id = home ? "latest" : "related";
+const id = variant === "home" ? "latest" : variant;
 const headingId = `${id}-heading`;
 ---
 {slides.length > 0 && (
   <Wrap id={id} class:list={["gallery", `gallery--${variant}`]} aria-labelledby={headingId} data-gallery>
     <div class="gallery__head">
-      <h2 class="gallery__heading" id={headingId}>{home ? "特集と新着記事" : "次に読む"}</h2>
-      <div class="gallery__controls" data-gallery-controls hidden>
+      <h2 class="gallery__heading" id={headingId}>{home ? (variant === "feature" ? "特集" : "新着記事") : "次に読む"}</h2>
+      {!home && <div class="gallery__controls" data-gallery-controls hidden>
         <button type="button" class="gallery__arrow gallery__arrow--prev" aria-label="前の記事"></button>
         <button type="button" class="gallery__arrow gallery__arrow--next" aria-label="次の記事"></button>
-      </div>
+      </div>}
     </div>
 
     <div class="gallery__track swiper" data-gallery-track>
@@ -65,8 +59,9 @@ const headingId = `${id}-heading`;
                   <Image
                     src={photo.meta}
                     alt={isFeatured && photoHref !== href ? a.data.figureLink!.label : ""}
-                    quality={92}
-                    widths={[640, 960, 1440]}
+                    quality={88}
+                    width={Math.min(photo.width, 1440)}
+                    widths={[640, 960, 1440].filter(w => w <= photo.width)}
                     sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 90vw"
                     loading={isFeatured ? "eager" : "lazy"}
                   />
@@ -80,7 +75,7 @@ const headingId = `${id}-heading`;
                 )}
               </a>
             )}
-            {home && (
+            {variant === "home" && (
               <p class="gallery__meta">
                 <span>{kickerOf(a)}</span>
                 {status && <span class={`status status--${status}`}>{STATUS_LABEL[status]}</span>}
@@ -90,11 +85,12 @@ const headingId = `${id}-heading`;
               <a href={href}>{a.data.title}</a>
               {!home && status && <span class={`status status--${status}`}>{STATUS_LABEL[status]}</span>}
             </h3>
+            {isFeatured && a.data.teaser && <p class="gallery__teaser">{a.data.teaser}</p>}
             <TagLinks tags={a.data.tags} max={2} class="gallery__tags" />
             {photo && (
               <p class="gallery__credit">
-                <a href={photo.source}>{photo.title}</a>　{photo.credit}
-                {photo.esa && <>　<a href={CC_BY}>CC BY 4.0</a></>}
+                <a href={photo.source}>{photo.title}</a>　{photo.shortCredit}
+                {photo.ccBy && <>　<a href={CC_BY}>CC BY 4.0</a></>}
                 　一部トリミング
               </p>
             )}
@@ -140,26 +136,8 @@ const headingId = `${id}-heading`;
         itemRoleDescriptionMessage: "記事",
       },
     });
-    let swiper: Swiper | undefined;
-    let last = history.state?.galleryIndex ?? 0;
-    track.addEventListener("click", () => {
-      if (!swiper) return;
-      try { history.replaceState({ ...history.state, galleryIndex: swiper.activeIndex }, ""); } catch {}
-    });
-    const wide = matchMedia("(min-width: 1024px)");
-    const apply = () => {
-      controls.hidden = wide.matches && root.id === "latest";
-      if (controls.hidden) {
-        if (swiper) last = swiper.activeIndex;
-        swiper?.destroy(true, true);
-        swiper = undefined;
-      } else if (!swiper) {
-        swiper = create();
-        if (last) swiper.slideTo(last, 0);
-      }
-    };
-    apply();
-    wide.addEventListener("change", apply);
+    controls.hidden = false;
+    create();
   }
 </script>
 
@@ -251,7 +229,20 @@ const headingId = `${id}-heading`;
     margin: 0 0 0.4rem;
     font: 700 var(--type-body)/1.55 var(--font);
   }
-  .gallery--home .is-featured .gallery__title { font-size: var(--type-title); line-height: 1.4; }
+  .gallery--feature .gallery__title { font-size: var(--type-title); line-height: 1.4; }
+  .gallery__teaser { font: var(--type-body)/1.8 var(--font); margin:.6rem 0 1rem; }
+  .gallery--feature .gallery__photo :global(img) { aspect-ratio: 16 / 10; }
+  .gallery__photo[href*="moon-illusion"] :global(img) { object-position: 64% 50%; }
+  .gallery--home .gallery__slide { min-width:0; }
+  @media (min-width: 800px) {
+    .gallery--feature .gallery__slide { display:grid; grid-template-columns: 1.35fr 1fr; column-gap:clamp(2rem,5vw,5rem); align-content:center; grid-template-rows: 1fr auto auto auto 1fr; }
+    .gallery--feature .gallery__photo { grid-column:1; grid-row:1/6; margin-bottom:0; align-self:center; }
+    .gallery--feature .gallery__slide > :global(:not(.gallery__photo)) { grid-column:2; }
+    .gallery--feature .gallery__title { grid-row:2; }
+    .gallery--feature .gallery__teaser { grid-row:3; }
+    .gallery--feature :global(.gallery__tags) { grid-row:4; }
+    .gallery--feature .gallery__credit { grid-column:1 !important; grid-row:6; }
+  }
   .gallery__title a { color: inherit; text-decoration: none; }
   .gallery__title a:is(:hover, :focus-visible) { color: var(--accent); }
   .gallery__photo:is(:hover, :focus-visible) + .gallery__meta + .gallery__title a,
@@ -273,6 +264,9 @@ const headingId = `${id}-heading`;
     .gallery__heading { font-size: var(--type-small); }
     .gallery__arrow { width: 38px; }
   }
+  .gallery--home .gallery__track:not(.swiper-initialized) .swiper-wrapper { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  @media(max-width: 940px) { .gallery--home .gallery__track:not(.swiper-initialized) .swiper-wrapper { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media(max-width: 600px) { .gallery--home .gallery__track:not(.swiper-initialized) .swiper-wrapper { grid-template-columns: 1fr; } }
   .gallery--related .gallery__track:has(li:only-child) .swiper-slide { width: min(100%, 30rem) !important; }
   @media (max-width: 767px) {
     .gallery__track.swiper-initialized .gallery__slide:not(.swiper-slide-active) > :global(:not(.gallery__photo)) {

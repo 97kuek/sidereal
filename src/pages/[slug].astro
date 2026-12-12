@@ -7,6 +7,7 @@ import ArticleGallery from "../components/ArticleGallery.astro";
 import ArticlePhoto from "../components/ArticlePhoto.astro";
 import { getPublishedArticles, pickFeatured, pickRelated, type Article } from "../lib/articles";
 import { articleJsonLd } from "../lib/seo";
+import { photoFor } from "../lib/photos";
 import { SITE } from "../lib/site";
 
 export async function getStaticPaths() {
@@ -26,6 +27,7 @@ interface Props { entry: Article; related: Article[]; isFeature: boolean; }
 const { entry, related, isFeature } = Astro.props;
 const { Content } = await render(entry);
 const d = entry.data;
+const socialImage = d.cover?.src ?? (d.thumbnail ? (await photoFor(d.thumbnail)).original : undefined);
 const fullTitle = d.subtitle ? `${d.title}　${d.subtitle}` : d.title;
 // 本文ですでに同じ写真を使っている記事には重ねて出さない
 const leadPhoto = d.leadPhotoAlt && d.thumbnail && !entry.body?.includes(`"${d.thumbnail}"`) ? d.thumbnail : undefined;
@@ -35,9 +37,9 @@ const leadPhoto = d.leadPhotoAlt && d.thumbnail && !entry.body?.includes(`"${d.t
   description={d.description}
   ogTitle={fullTitle}
   ogType="article"
-  image={d.cover?.src}
-  imageAlt={d.cover?.alt}
-  jsonLd={articleJsonLd(entry, Astro.site)}
+  image={socialImage}
+  imageAlt={d.cover?.alt ?? d.leadPhotoAlt}
+  jsonLd={articleJsonLd(entry, Astro.site, socialImage)}
   current={isFeature ? "feature" : undefined}
 >
   <article class="story">
