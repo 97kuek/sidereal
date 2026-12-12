@@ -20,7 +20,7 @@ const width = thumb ? 320 : href ? 800 : 1440;
     {photo.meta ? (
       <Image src={photo.meta} alt={thumb ? "" : alt ?? photo.title} width={width} quality={93} loading="lazy" />
     ) : (
-      <img src={photo.original} alt={thumb ? "" : alt ?? photo.title} loading="lazy" decoding="async" />
+      <img src={photo.original} width={photo.width} height={photo.height} alt={thumb ? "" : alt ?? photo.title} loading="lazy" decoding="async" />
     )}
   </a>
   <figcaption>

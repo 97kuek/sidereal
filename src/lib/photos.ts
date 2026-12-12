@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { imageMetadata } from "astro/assets/utils";
 import webb from "../../docs/webb-sources.json";
 import hubble from "../../docs/hubble-sources.json";
 import solar from "../../docs/solar-sources.json";
@@ -28,5 +30,7 @@ export async function photoFor(slug: string) {
   const meta = await library[`../../library/photos/${slug}.jpg`]?.();
   const original = meta?.src ?? `/assets/${slug}.jpg`;
   const agency = agencyOf(record.terms);
-  return { ...record, meta, original, agency, esa: agency.id.startsWith("esa") };
+  // 読み込み前から写真の縦横比を確保し、本文の位置を保つ。
+  const { width, height } = meta ?? await imageMetadata(await readFile("public" + original), original);
+  return { ...record, meta, original, width, height, agency, esa: agency.id.startsWith("esa") };
 }

@@ -72,7 +72,7 @@ const headingId = `${id}-heading`;
                   />
                 ) : (
                   <img
-                    src={photo.original}
+                    src={photo.original} width={photo.width} height={photo.height}
                     alt={isFeatured && photoHref !== href ? a.data.figureLink!.label : ""}
                     loading="lazy"
                     decoding="async"
