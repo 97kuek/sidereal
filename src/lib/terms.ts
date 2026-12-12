@@ -6,6 +6,7 @@ export const terms: {
   description: string;
   source: string;
   sourceLabel: string;
+  photo?: { slug: string; caption: string; alt: string };
 }[] = [
   {
     id: "light-wave",
@@ -21,12 +22,17 @@ export const terms: {
     name: "赤外線",
     reading: "せきがいせん",
     group: "光と色",
-    description: "人の目に見える赤い光よりも波長が長く、肉眼では見えない光。遠くの銀河が放った光は、宇宙の膨張で波長が伸び、赤外線として地球に届くことがある。",
-    source: "https://astro-dic.jp/infrared-ray/",
-    sourceLabel: "日本天文学会『天文学辞典』",
+    description: "人の目に見える赤い光よりも波長が長く、肉眼では見えない光。人の体や部屋の壁からも出ている。サーモグラフィーは、この赤外線を捉えて温度の違いを色で示す。",
+    source: "https://science.nasa.gov/ems/07_infraredwaves/",
+    sourceLabel: "NASA",
   },
   {
     id: "near-infrared",
+    photo: {
+      slug: "weic2218d",
+      caption: "「創造の柱」を近赤外線で撮影。左上には、小さな星が密集している。",
+      alt: "茶色い柱を囲むように、青や白の光の点が無数に写る。",
+    },
     name: "近赤外線",
     reading: "きんせきがいせん",
     group: "光と色",
@@ -36,10 +42,15 @@ export const terms: {
   },
   {
     id: "mid-infrared",
+    photo: {
+      slug: "weic2218c",
+      caption: "同じ「創造の柱」を中間赤外線で撮影。左上の星はほとんど見えず、柱の縁が明るく浮かぶ。",
+      alt: "赤い雲の中に、青灰色の柱が三つ並ぶ。",
+    },
     name: "中間赤外線",
     reading: "ちゅうかんせきがいせん",
     group: "光と色",
-    description: "近赤外線より波長が長く、遠赤外線より短い光。星の光を遮って黒い筋に見える塵が、中間赤外線の写真では明るい筋に見えることがある。温まった塵そのものが赤外線を放つためだ。",
+    description: "近赤外線よりも波長の長い赤外線の一種。星の光を遮って黒い筋に見える塵が、中間赤外線の写真では明るい筋に見えることがある。温まった塵そのものが赤外線を放つためだ。",
     source: "https://astro-dic.jp/mid-infrared-ray/",
     sourceLabel: "日本天文学会『天文学辞典』",
   },
@@ -63,6 +74,11 @@ export const terms: {
   },
   {
     id: "nebula",
+    photo: {
+      slug: "heic0601a",
+      caption: "オリオン大星雲。中央付近に集まる若い星からの光を受けて、周りのガスが輝いている。",
+      alt: "たくさんの星の周りに、白や桃色の雲が広がる。",
+    },
     name: "星雲",
     reading: "せいうん",
     group: "天体と観測",
@@ -72,12 +88,54 @@ export const terms: {
   },
   {
     id: "dust",
+    photo: {
+      slug: "opo0328a",
+      caption: "ソンブレロ銀河を横から見たところ。中央を横切る黒い帯には、星の光を遮る塵が集まっている。",
+      alt: "中央が明るく膨らんだ銀河の手前を、黒い帯が弧を描いて横切る。",
+    },
     name: "星間塵",
     reading: "せいかんじん",
     group: "天体と観測",
     description: "星と星の間に漂う、ごく小さな固体の粒。星の光を吸収したり、別の方向へ散らしたりする。手前にこうした粒が多いほど、奥の星は暗く見える。",
     source: "https://astro-dic.jp/dust/",
     sourceLabel: "日本天文学会『天文学辞典』",
+  },
+  {
+    id: "galaxy",
+    photo: {
+      slug: "heic0506a",
+      caption: "子持ち銀河。大きな渦のそばに見える、ひときわ明るい小さな塊も一つの銀河だ。",
+      alt: "青い渦を巻く大きな銀河のそばに、黄色く丸い銀河が見える。",
+    },
+    name: "銀河",
+    reading: "ぎんが",
+    group: "天体と観測",
+    description: "たくさんの星やガス、塵などが重力で集まった天体。私たちの太陽も、天の川銀河をつくる星の一つだ。",
+    source: "https://science.nasa.gov/universe/galaxies/",
+    sourceLabel: "NASA",
+  },
+  {
+    id: "light-year",
+    name: "光年",
+    reading: "こうねん",
+    group: "天体と観測",
+    description: "光が真空中を1年かけて進む距離。1光年は約9兆4600億キロメートルだ。10光年先の星を今見ると、10年前にその星を出た光が目に届く。",
+    source: "https://science.nasa.gov/exoplanets/what-is-a-light-year/",
+    sourceLabel: "NASA",
+  },
+  {
+    id: "gravitational-lens",
+    photo: {
+      slug: "potw2050a",
+      caption: "中央の銀河を取り囲む金色の弧は、さらに遠くにある銀河が引き伸ばされて見えたもの。",
+      alt: "黄色い楕円の周りを細い光が指輪のように囲む。",
+    },
+    name: "重力レンズ",
+    reading: "じゅうりょくれんず",
+    group: "天体と観測",
+    description: "遠くの天体から来る光が、途中にある銀河などの重力で曲がる現象。同じ天体がいくつも見えたり、細長い弧に見えたりする。",
+    source: "https://science.nasa.gov/mission/hubble/science/universe-uncovered/hubbles-gravitational-lenses/",
+    sourceLabel: "NASA",
   },
   {
     id: "webb",

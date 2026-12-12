@@ -1,10 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ArticlePhoto from "../components/ArticlePhoto.astro";
+import ArticleViewer from "../components/ArticleViewer.astro";
 import { terms } from "../lib/terms";
 const groups = [...new Set(terms.map(t => t.group))];
 ---
-<BaseLayout title="天文用語ガイド｜SIDEREAL" description="赤外線の写真や天体の温度を理解するための言葉を、光と色、天体と観測、温度と放射に分けて解説します。">
-  <article class="guide">
+<BaseLayout title="天文用語ガイド｜SIDEREAL" description="星雲や銀河、赤外線など、天文記事に登場する言葉を観測写真とともに解説します。">
+  <article class="guide" data-photo-viewer>
     <h1>天文用語ガイド</h1>
     <div class="guide-tools">
       <button type="button" hidden data-return>記事に戻る</button>
@@ -15,15 +17,19 @@ const groups = [...new Set(terms.map(t => t.group))];
       <section>
         <h2>{group}</h2>
         {terms.filter(t => t.group === group).map(term => (
-          <div class="term" id={term.id}>
+          <div class="term" id={term.id} data-photo-label={term.photo && term.name}>
             <h3>{term.name}<small>{term.reading}</small></h3>
             <p>{term.description}</p>
             <a href={term.source}>出典　{term.sourceLabel}</a>
+            {term.photo && (
+              <ArticlePhoto slug={term.photo.slug} alt={term.photo.alt}>{term.photo.caption}</ArticlePhoto>
+            )}
           </div>
         ))}
       </section>
     ))}
   </article>
+  {terms.some(t => t.photo) && <ArticleViewer />}
 </BaseLayout>
 <script>
   const guide = document.querySelector<HTMLElement>(".guide")!;
@@ -69,7 +75,23 @@ const groups = [...new Set(terms.map(t => t.group))];
   h2 { border-bottom: 2px solid var(--ink); padding: .5rem 0; margin: 1.5rem 0 0; }
   .term { padding: 1.6rem 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 4rem; }
   h3 { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 1rem; }
-  small, .term a { color: var(--ink-3); font-size: var(--type-small); font-weight: 400; }
+  small { color: var(--ink-3); font-size: var(--type-small); font-weight: 400; }
+  .term > a { color: var(--ink-3); font: var(--type-credit)/1.6 var(--font); }
   .term p { margin: .65rem 0 .2rem; }
+  /* 写真は解説の後に添える。寸法は読み込み前から確定させ、用語アンカーの位置をずらさない */
+  .term :global(.article-photo) { margin: 1.2rem 0 0; padding: 0; max-width: none; }
+  .term :global(.article-photo > a) { display: block; }
+  .term :global(.article-photo img) {
+    display: block; width: 100%; height: auto; max-height: 24rem;
+    object-fit: contain; object-position: left top;
+  }
+  .term :global(.article-photo figcaption) { max-width: none; margin: .6rem 0 0; }
+  @media (min-width: 48rem) {
+    .term :global(.article-photo) {
+      display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      column-gap: 1.5rem; align-items: start;
+    }
+    .term :global(.article-photo figcaption) { margin: 0; }
+  }
   .term:target h3 { color: var(--accent); }
 </style>

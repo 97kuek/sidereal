@@ -24,11 +24,43 @@
     "terms": "https://esahubble.org/copyright/"
   },
   {
+    "slug": "potw2050a",
+    "title": "重力レンズで引き伸ばされた銀河",
+    "source": "https://esahubble.org/images/potw2050a/",
+    "image": "https://cdn.esahubble.org/archives/images/large/potw2050a.jpg",
+    "credit": "ESA/Hubble & NASA, S. Jha Acknowledgement: L. Shatz",
+    "terms": "https://esahubble.org/copyright/"
+  },
+  {
+    "slug": "opo0328a",
+    "title": "ソンブレロ銀河 M104（ハッブル）",
+    "source": "https://esahubble.org/images/opo0328a/",
+    "image": "https://cdn.esahubble.org/archives/images/publicationjpg/opo0328a.jpg",
+    "credit": "NASA / ESA and The Hubble Heritage Team ( STScI / AURA )",
+    "terms": "https://esahubble.org/copyright/"
+  },
+  {
     "slug": "heic1917a",
     "title": "土星の環（ハッブル）",
     "source": "https://esahubble.org/images/heic1917a/",
     "image": "https://cdn.esahubble.org/archives/images/large/heic1917a.jpg",
     "credit": "NASA, ESA, A. Simon (Goddard Space Flight Center), and M.H. Wong (University of California, Berkeley)",
+    "terms": "https://esahubble.org/copyright/"
+  },
+  {
+    "slug": "heic0601a",
+    "title": "オリオン大星雲 M42",
+    "source": "https://esahubble.org/images/heic0601a/",
+    "image": "https://cdn.esahubble.org/archives/images/publicationjpg/heic0601a.jpg",
+    "credit": "NASA, ESA, M. Robberto ( Space Telescope Science Institute / ESA ) and the Hubble Space Telescope Orion Treasury Project Team",
+    "terms": "https://esahubble.org/copyright/"
+  },
+  {
+    "slug": "heic0506a",
+    "title": "子持ち銀河 M51 と伴銀河",
+    "source": "https://esahubble.org/images/heic0506a/",
+    "image": "https://cdn.esahubble.org/archives/images/publicationjpg/heic0506a.jpg",
+    "credit": "NASA, ESA, S. Beckwith ( STScI ), and The Hubble Heritage Team ( STScI / AURA )",
     "terms": "https://esahubble.org/copyright/"
   }
 ]

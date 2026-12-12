@@ -20,14 +20,15 @@ export function agencyOf(terms: string) {
   return agencies[2];
 }
 
-// 校正時だけ私蔵写真を参照する。公開版で使用できるのは public/assets 内の写真のみ。
+// 用語ガイドの掲載写真は原版と縮小版を分ける。資料室全体を参照するのは校正時だけ。
+const guidePhotos = import.meta.glob<ImageMetadata>("../assets/guide/*.jpg", { import: "default" });
 const library = import.meta.env.DEV
   ? import.meta.glob<ImageMetadata>("../../library/photos/*.jpg", { import: "default" })
   : {};
 export async function photoFor(slug: string) {
   const record = photos.find((photo) => photo.slug === slug);
   if (!record) throw new Error(`写真台帳に未登録: ${slug}`);
-  const meta = await library[`../../library/photos/${slug}.jpg`]?.();
+  const meta = await guidePhotos[`../assets/guide/${slug}.jpg`]?.() ?? await library[`../../library/photos/${slug}.jpg`]?.();
   const original = meta?.src ?? `/assets/${slug}.jpg`;
   const agency = agencyOf(record.terms);
   // 読み込み前から写真の縦横比を確保し、本文の位置を保つ。

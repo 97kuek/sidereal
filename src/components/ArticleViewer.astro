@@ -19,7 +19,8 @@
   }
 
   function init() {
-    const body = document.querySelector<HTMLElement>(".article-body");
+    // 記事本文と、data-photo-viewer を付けたページ（用語ガイド）が対象
+    const body = document.querySelector<HTMLElement>(".article-body, [data-photo-viewer]");
     if (!body || body.dataset.viewer) return;
     body.dataset.viewer = "1";
 
@@ -35,10 +36,13 @@
       .filter((x): x is Item => !!x);
 
     let opening = false;
-    async function open(index: number, trigger: HTMLElement) {
-      if (opening) return;
+    async function open(item: Item, trigger: HTMLElement) {
+      // 検索などで hidden になった写真はギャラリーに入れない
+      const shown = items.filter((it) => !it.img.closest("[hidden]"));
+      const index = shown.indexOf(item);
+      if (opening || index < 0) return;
       opening = true;
-      const data = await Promise.all(items.map(async (it, i) => {
+      const data = await Promise.all(shown.map(async (it, i) => {
         const { w, h } = i === index ? await size(it.src, it.img) : { w: it.img.naturalWidth || 1200, h: it.img.naturalHeight || 800 };
         return { src: it.src, width: w, height: h, alt: it.img.alt, element: it.link ?? it.img, msrc: it.img.currentSrc || it.img.src };
       }));
@@ -64,6 +68,22 @@
         indexIndicatorSep: " / ",
         mainClass: "article-viewer",
       });
+      if (body?.hasAttribute("data-photo-viewer")) {
+        pswp.on("uiRegister", () => {
+          pswp.ui?.registerElement({
+            name: "term-label", order: 8, isButton: false,
+            onInit: (el) => {
+              el.setAttribute("aria-live", "polite");
+              const update = () => {
+                const img = shown[pswp.currIndex]?.img;
+                el.textContent = img?.closest<HTMLElement>("[data-photo-label]")?.dataset.photoLabel ?? "";
+              };
+              update();
+              pswp.on("change", update);
+            },
+          });
+        });
+      }
       // 他の画像もサイズを読んで更新
       pswp.on("loadComplete", ({ content, slide }) => {
         const el = content.element as HTMLImageElement | undefined;
@@ -79,7 +99,7 @@
       pswp.init();
     }
 
-    items.forEach((it, i) => {
+    items.forEach((it) => {
       const target = it.link ?? it.img;
       if (!it.link) {
         it.img.tabIndex = 0;
@@ -87,7 +107,7 @@
         it.img.setAttribute("aria-label", `${it.img.alt || "画像"}を拡大表示`);
         it.img.style.cursor = "zoom-in";
         it.img.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i, it.img); }
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(it, it.img); }
         });
       } else {
         // tabindex=-1 のリンクもキーボードで届くようにする
@@ -98,7 +118,7 @@
         const me = e as MouseEvent;
         if (me.button !== 0 || me.metaKey || me.ctrlKey || me.shiftKey || me.altKey) return; // 新規タブ等はそのまま
         e.preventDefault();
-        open(i, target);
+        open(it, target);
       });
     });
   }
@@ -133,10 +153,13 @@
   }
   .article-viewer .pswp__button--close,
   .article-viewer .pswp__button--zoom { opacity: 1; display: block; }
+  .article-viewer .pswp__term-label { align-self: center; color: var(--ink); font-size: var(--type-small); padding-inline: .75rem; }
   .article-viewer .pswp__counter { color: var(--ink); text-shadow: none; opacity: 1; }
   .article-viewer .pswp__button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
   .article-body img[role="button"]:focus-visible,
-  .article-body a:focus-visible > img { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .article-body a:focus-visible > img,
+  [data-photo-viewer] img[role="button"]:focus-visible,
+  [data-photo-viewer] a:focus-visible > img { outline: 2px solid var(--ink); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) {
     .article-viewer, .article-viewer * { transition: none !important; animation: none !important; }
   }
