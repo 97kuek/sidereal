@@ -1,11 +1,14 @@
 ---
+import Analytics from "./Analytics.astro";
 import { SITE } from "../lib/site";
 ---
 <footer class="site-foot">
   <div class="site-foot__inner">
     <a class="site-foot__name" href="/">{SITE.name}</a>
+    <a href="/about.html">SIDEREALについて</a>
     <a href="/glossary.html">天文用語ガイド</a>
     {Astro.site && <a href="/rss.xml">RSSで購読</a>}
     <p>掲載画像の権利は各クレジットの権利者に帰属します。</p>
   </div>
+  <Analytics />
 </footer>

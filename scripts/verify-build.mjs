@@ -5,10 +5,10 @@ const origin = new URL(process.env.SITE_URL || 'http://localhost').origin;
 const root = new URL(process.env.SITE_URL || origin);
 root.pathname = root.pathname.replace(/\/+$/, '') + '/';
 const files = readdirSync('dist').filter(name => name.endsWith('.html'));
-const articleFiles = files.filter(n => n !== "index.html" && n !== "glossary.html");
+const articleFiles = files.filter(n => n !== "index.html" && n !== "glossary.html" && n !== "about.html");
 const read = name => readFileSync('dist/' + name, 'utf8');
 const html = new Map(files.map(name => [name, read(name)]));
-assert(html.has('index.html'));
+assert(html.has('index.html') && html.has('about.html') && html.has('glossary.html'));
 const published = ["pillars-of-creation.html","infrared-color.html","daytime-moon.html","mars-sunset.html","twinkling-stars.html","moon-illusion.html","winter-sun.html","iss-shadow.html","shooting-stars.html","star-trails.html","earthrise-orbit.html","rover-selfie.html"];
 for (const article of published) assert(html.has(article), 'Missing article: ' + article);
 for (const file of ["earthrise.mp4","earthrise-poster.jpg","mars-wind.mp3","sunset-1.png","sunset-2.png","sunset-3.png","sunset-4.png"]) {
@@ -22,6 +22,11 @@ for (const [name, body] of html) {
   if (process.env.SITE_URL) {
     assert(body.includes('rel="canonical" href="' + url.href + '"'), name + ' canonical');
     assert(sitemap.includes('<loc>' + url.href + '</loc>'), name + ' sitemap');
+    const social = 'social/' + name.replace(/\.html$/, '.jpg');
+    assert(body.includes('property="og:image" content="' + new URL(social,root).href + '"') && existsSync('dist/' + social), name+' share image');
+    const schema = JSON.parse(body.match(/<script type="application\/ld\+json">(.*?)<\/script>/)?.[1] ?? 'null');
+    assert.equal(schema?.url,url.href,name + ' JSON-LD');
+    assert.equal((schema.publisher || schema.mainEntity)?.url,root.href,name + ' publisher');
     if (articleFiles.includes(name)) assert(rss.includes('<link>' + url.href + '</link>'), name + ' RSS');
   } else {
     assert(body.includes('name="robots" content="noindex"'), name + ' robots');

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/verify-build.mjs",
+    "build": "astro build && node scripts/social-images.mjs && node scripts/verify-build.mjs",
     "check": "astro check",
     "preview": "astro preview"
   },
@@ -25,6 +25,7 @@
     "lucide-static": "1.91.0",
     "motion": "15.0.2",
     "photoswipe": "5.4.4",
+    "sharp": "0.35.6",
     "swiper": "12.2.0"
   },
   "devDependencies": {

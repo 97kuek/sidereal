@@ -1,0 +1,123 @@
+---
+import { measurement } from "../lib/metrics";
+---
+{Astro.site && measurement && (
+  <section class="metrics" id="metrics" aria-labelledby="metrics-name" data-measure={measurement}>
+    <h2 id="metrics-name">アクセス解析</h2>
+    <p>記事の閲覧や図の操作をGoogle アナリティクスで集計します。許可すると計測用Cookieが保存されます。<a href="/about.html#privacy">詳細</a></p>
+    <p class="choice" role="status">計測していません。</p>
+    <button type="button" data-allow>許可する</button>
+    <button type="button" data-decline>許可しない</button>
+  </section>
+)}
+<script>
+  const section = document.querySelector<HTMLElement>("[data-measure]");
+  if (section) {
+    const id = section.dataset.measure!;
+    const key = "sidereal:metrics:v1";
+    const yes = section.querySelector<HTMLButtonElement>("[data-allow]")!;
+    const no = section.querySelector<HTMLButtonElement>("[data-decline]")!;
+    const status = section.querySelector<HTMLElement>(".choice")!;
+    const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+    const cookiePath = base + "/";
+    let active = false;
+    let loaded = false;
+    const w = window as Window & { dataLayer?: unknown[] };
+    function tag(..._args: unknown[]) { (w.dataLayer ??= []).push(arguments); }
+    function event(name: string, detail = {}) {
+      if (active) tag("event", name, detail);
+    }
+    function start() {
+      loaded = true;
+      const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href;
+      const location = new URL(canonical);
+      // Only keep explicit campaign labels, never the local search query.
+      for (const [param, value] of new URLSearchParams(window.location.search)) {
+        if (/^utm_(source|medium|campaign)$/.test(param) && /^[a-z0-9_-]{1,64}$/i.test(value)) {
+          location.searchParams.set(param, value);
+        }
+      }
+      const src = document.createElement("script");
+      src.async = true;
+      src.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      tag("consent", "default", { analytics_storage:"granted", ad_storage:"denied", ad_user_data:"denied", ad_personalization:"denied" });
+      tag("js", new Date());
+      tag("config", id, {
+        page_location: location.href,
+        page_referrer: document.referrer ? new URL(document.referrer).origin : "",
+        allow_google_signals: false, allow_ad_personalization_signals: false,
+        cookie_prefix:"sidereal", cookie_path:cookiePath,
+        cookie_domain:"none", cookie_expires:15552000
+      });
+      document.head.append(src);
+      const story = document.querySelector(".article-body");
+      if (!story) return;
+      const end = story.querySelector(".sources") || story.lastElementChild;
+      if (end && "IntersectionObserver" in window) {
+        const seen = new IntersectionObserver(entries => {
+          if (active && entries.some(e=>e.isIntersecting)) {
+            event("article_end_visible");
+            seen.disconnect();
+          }
+        });
+        seen.observe(end);
+      }
+      let used = false;
+      function interact(e: Event) {
+        if (!active || used || !(e.target instanceof Element)) return;
+        if (!e.target.closest('input[type="range"], [data-phase], [data-preset], [data-compare-stage], [data-compare-set], [data-hit]')) return;
+        used = true;
+        event("figure_interaction");
+      }
+      for (const type of ["input","click","pointerdown"]) story.addEventListener(type,interact);
+      story.addEventListener("play", e=>{
+        if (e.target instanceof HTMLMediaElement) event("story_media_play", { media_type:e.target.localName });
+      }, true);
+      document.querySelector("#related")?.addEventListener("click",e=>{
+        if (!(e.target instanceof Element)) return;
+        const link = e.target.closest<HTMLAnchorElement>(".gallery__photo, .gallery__title a");
+        if (link) event("related_article_open", { destination:link.pathname });
+      });
+    }
+    function apply(choice: string | null) {
+      active = choice === "yes";
+      yes.hidden = active;
+      no.hidden = choice === "no";
+      status.textContent = active ? "許可しています。" : "計測していません。";
+      no.textContent = active ? "許可を取り消す" : "許可しない";
+      Reflect.set(w, "ga-disable-" + id, !active);
+      if (active && !loaded) start();
+      else if (loaded && !active) {
+        tag("consent","update",{analytics_storage:"denied"});
+        for (const part of document.cookie.split(";")) {
+          const name = part.trim().split("=")[0];
+          if (!name.startsWith("sidereal_ga")) continue;
+          for (const path of [cookiePath, base]) {
+            if (path) document.cookie = name + "=; Max-Age=0; Path=" + path;
+          }
+        }
+        window.location.reload();
+      }
+    }
+    function save(value: string) {
+      try { localStorage.setItem(key,value); } catch {}
+      apply(value);
+    }
+    yes.addEventListener("click",()=>save("yes"));
+    no.addEventListener("click",()=>save("no"));
+    function sync() {
+      let value = null;
+      try { value = localStorage.getItem(key); } catch {}
+      apply(value);
+    }
+    window.addEventListener("storage",e=>{if (e.key === key || e.key === null) sync();});
+    window.addEventListener("pageshow",e=>{if(e.persisted)sync();});
+    sync();
+  }
+</script>
+<style>
+  .metrics { font:var(--type-small)/1.7 var(--font); max-width:var(--page); margin:auto; padding:1rem var(--gutter); border-top:1px solid var(--rule); }
+  h2, p { margin:0 0 .35rem; font-size:inherit; }
+  .choice { display:inline; color:var(--ink-2); }
+  button { font:inherit; color:inherit; text-decoration:underline; text-underline-offset:.25em; background:none; border:0; padding:0 .5rem; cursor:pointer; min-height:44px; }
+</style>

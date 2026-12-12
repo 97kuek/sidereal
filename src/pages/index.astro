@@ -4,6 +4,7 @@ import ArticleGallery from "../components/ArticleGallery.astro";
 import SkyCover from "../components/SkyCover.astro";
 import DeepField from "../components/DeepField.astro";
 import { getPublishedArticles, pickFeatured } from "../lib/articles";
+import { siteJsonLd } from "../lib/seo";
 import { SITE } from "../lib/site";
 const articles = await getPublishedArticles();
 const feature = pickFeatured(articles);
@@ -15,6 +16,7 @@ const feature = pickFeatured(articles);
   imageAlt="ハッブル宇宙望遠鏡が撮影した土星と環"
   header="cover"
   current="home"
+  jsonLd={siteJsonLd(Astro.site)}
 >
   <SkyCover />
   <DeepField />

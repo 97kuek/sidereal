@@ -26,6 +26,8 @@ jobs:
       - run: npm run check
       - run: npm run build
         env:
+          PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
+          PUBLIC_SITE_VERIFICATION: ${{ vars.PUBLIC_SITE_VERIFICATION }}
           SITE_URL: https://97kuek.github.io/sidereal/
       - uses: actions/upload-pages-artifact@v4
         with:

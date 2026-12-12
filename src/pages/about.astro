@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { SITE } from "../lib/site";
+import { measurement } from "../lib/metrics";
+import { aboutJsonLd } from "../lib/seo";
+---
+<BaseLayout title={"SIDEREALについて｜"+SITE.name} description="宇宙と観測の雑誌 SIDEREAL の運営者、記事と写真の編集方針、訂正の連絡先、アクセス解析について。" jsonLd={aboutJsonLd(Astro.site)}>
+  <article class="about">
+    <h1>SIDEREALについて</h1>
+    <p>青空に浮かぶ半月を朝は見かけたのに、帰り道にはもう見つからない。SIDEREALは、そんな身近な疑問から天文学を楽しめる日本語のウェブ雑誌です。</p>
+    <p>初めての方には、時刻を動かして太陽と月の位置を確かめられる<a href="/daytime-moon.html">昼間の月</a>と、探査車が録音した風を聴ける<a href="/mars-sunset.html">火星の夕焼け</a>をおすすめします。</p>
+    <h2>記事と写真の編集方針</h2>
+    <p>運営・編集はSIDEREAL編集部が担当しています。企画、資料の整理、原稿の作成や校正に生成AIを使っています。記事の末尾に天文台や宇宙機関の発表、論文など、説明のもとになった資料を載せています。</p>
+    <p>天体写真には、目に見えない光を色で表したものもあります。撮影した機関や写真の出典を添え、観測データから再現した映像や計算による模式図には、その旨を明記します。</p>
+    <h2>お問い合わせ・訂正</h2>
+    <p>誤りや分かりにくい箇所は、<a href="https://github.com/97kuek/sidereal/issues">GitHubの公開窓口</a>から記事のURLと該当箇所をお知らせください。投稿は一般に公開されるため、氏名やメールアドレスなどは書き込まないでください。</p>
+    <h2 id="privacy">プライバシー</h2>
+    <p>配色の設定はお使いのブラウザに保存します。サイト内の検索はブラウザで行います。配信には<a href="https://docs.github.com/ja/site-policy/privacy-policies/github-general-privacy-statement">GitHub Pages</a>を利用しています。</p>
+    {Astro.site && measurement ?
+      <p>ページ下部の<a href="#metrics">アクセス解析</a>で許可した場合にのみ、Google アナリティクスを読み込みます。計測用Cookieを使用し、閲覧ページ、記事末尾の表示、図の操作、音声や動画の再生、関連記事への移動を集計して誌面の改善に使います。選択はブラウザに保存され、いつでも変更できます。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Googleによる情報の利用</a></p>
+      : <p>このサイトでは現在、Google アナリティクスによる計測を行っていません。</p>}
+    <p><a href="/#latest">新着記事へ</a></p>
+  </article>
+</BaseLayout>
+<style>
+  .about { max-width:calc(var(--measure) + 2 * var(--gutter)); margin:3rem auto; padding-inline:var(--gutter); font-size:var(--type-body); line-height:1.95; }
+  h1 { font-size:var(--type-title); line-height:1.4; text-wrap:balance; }
+  h2 { margin:2.4rem 0 .9rem; font-size:var(--type-body); padding-top:1rem; border-top:1px solid var(--rule); }
+  p { margin:.9rem 0; }
+</style>

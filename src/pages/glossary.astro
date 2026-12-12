@@ -2,10 +2,11 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticlePhoto from "../components/ArticlePhoto.astro";
 import ArticleViewer from "../components/ArticleViewer.astro";
+import { guideJsonLd } from "../lib/seo";
 import { terms } from "../lib/terms";
 const groups = [...new Set(terms.map(t => t.group))];
 ---
-<BaseLayout title="天文用語ガイド｜SIDEREAL" description="月の満ち欠けや星雲、銀河、赤外線など、天文記事に登場する言葉を観測写真とともに解説します。">
+<BaseLayout jsonLd={guideJsonLd(Astro.site,terms)} title="天文用語ガイド｜SIDEREAL" description="月の満ち欠けや星雲、銀河、赤外線など、天文記事に登場する言葉を観測写真とともに解説します。">
   <article class="guide" data-photo-viewer>
     <h1>天文用語ガイド</h1>
     <div class="guide-tools">

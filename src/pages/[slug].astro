@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleViewer from "../components/ArticleViewer.astro";
 import ArticleHeader from "../components/ArticleHeader.astro";
+import ShareStory from "../components/ShareStory.astro";
 import ArticleGallery from "../components/ArticleGallery.astro";
 import ArticlePhoto from "../components/ArticlePhoto.astro";
 import { getPublishedArticles, pickFeatured, pickRelated, type Article } from "../lib/articles";
@@ -51,6 +52,7 @@ const leadPhoto = d.leadPhotoAlt && d.thumbnail && !entry.body?.includes(`"${d.t
     </div>
   </article>
 
+  <ShareStory title={fullTitle} />
   <ArticleViewer />
   <ArticleGallery variant="related" articles={related} />
 </BaseLayout>
