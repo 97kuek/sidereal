@@ -11,11 +11,11 @@ const views = [
   { x: .595, y: .5, title: "手前の星", text: "十字の光は、望遠鏡の中で星の光が回折した跡だ。" },
 ];
 ---
-<figure class="field" aria-labelledby="field-title">
+<figure id="deep-sky" class="field" aria-labelledby="field-title">
   <div class="field__window" data-field>
     <div class="field__stage" data-sky>
       <div class="field__canvas" data-image>
-        <img src={preview} width="1920" height="1920" alt="ろ座の方向に広がる、赤や青や金色の銀河。右下に渦巻きの腕が見える。" fetchpriority="high" decoding="async" draggable="false" />
+        <img src={preview} width="1920" height="1920" alt="ろ座の方向に広がる、赤や青や金色の銀河。右下に渦巻きの腕が見える。" loading="lazy" decoding="async" draggable="false" />
       </div>
       <div class="field__surface" role="group" aria-label="写真の表示範囲。矢印キーで移動、プラスとマイナスで拡大縮小、Homeで元の位置" data-surface></div>
     </div>
@@ -23,6 +23,7 @@ const views = [
       <img src={preview} width="1920" height="1920" alt="" />
       <span data-bounds></span>
     </div>
+    <button type="button" hidden data-field-close aria-label="閉じる" title="閉じる"></button>
     <div class="field__tools" hidden data-field-ui>
       <Button data-action="expand" aria-label="写真を広げて自由に移動" title="写真を広げて自由に移動" aria-pressed="false" />
       <Button data-action="in" aria-label="拡大" title="拡大" />
@@ -37,7 +38,7 @@ const views = [
       <div class="field__strip" role="group" aria-label="写真の中で見たい天体" hidden data-field-ui>
         {views.map(v => (
           <Button data-target data-x={v.x} data-y={v.y} data-copy={v.text} title={v.title} aria-label={v.title} aria-pressed="false">
-            <img src={preview} width="1920" height="1920" alt="" draggable="false" style={`transform:translate(-${100 * v.x}%, -${100 * v.y}%);transform-origin:0 0`} />
+            <img src={preview} width="1920" height="1920" alt="" loading="lazy" draggable="false" style={`transform:translate(-${100 * v.x}%, -${100 * v.y}%);transform-origin:0 0`} />
           </Button>
         ))}
       </div>
@@ -63,6 +64,11 @@ const views = [
     color: #f5efe1;
     background: var(--paper);
   }
+  .field__window [data-field-close] { position:absolute; top: 1rem; right: var(--gutter); z-index: 2; }
+  [data-field-close]::after { content:""; width:24px; height:24px; background:currentColor; mask:url("lucide-static/icons/x.svg") center / contain no-repeat; }
+  [data-field-close]:not([hidden]) ~ .field__tools { margin-right: 44px; }
+  [data-field-close]:not([hidden]) ~ .field__tools :global([data-action=reset]) { display:none; }
+  @media (max-height: 480px) { .field__window [data-field-close] { top: 0; } }
   .field__map {
     position: absolute; z-index: 1; left: var(--gutter); top: 1.3rem;
     width: clamp(4rem, 9vw, 7.5rem); aspect-ratio: 1;

@@ -14,6 +14,7 @@ export function explore(root: HTMLElement) {
   const original = [title.textContent!, copy.textContent!];
   const views = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-target]"));
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const close = root.querySelector<HTMLButtonElement>("[data-field-close]")!;
   const maxScale = 10;
   let current: HTMLButtonElement | null = null;
   let pending = 0;
@@ -81,6 +82,7 @@ export function explore(root: HTMLElement) {
   let lastView: ZoomView | undefined;
   let hideMap = 0;
   function draw(ms: number) {
+    close.hidden = !current && !manual && !root.hasAttribute("data-expanded");
     const { x, y } = camera.getPan();
     const k = camera.getScale();
     const w = stage.clientWidth, h = stage.clientHeight, s = layer.offsetWidth;
@@ -208,16 +210,18 @@ export function explore(root: HTMLElement) {
   const expand = root.querySelector<HTMLButtonElement>('[data-action="expand"]')!;
   function toggleExpanded(on: boolean) {
     root.toggleAttribute("data-expanded", on);
+    close.hidden = !current && !manual && !on;
     expand.setAttribute("aria-pressed", String(on));
     expand.title = on ? "通常表示に戻す" : "写真を広げて自由に移動";
     expand.setAttribute("aria-label", expand.title);
     camera.setOptions({ touchAction: on ? "none" : "pan-y" });
-    if (on) window.scrollTo({ top: 0, behavior: "instant" });
+    if (on) window.scrollBy({ top: root.getBoundingClientRect().top - (document.querySelector("header")?.clientHeight ?? 56), behavior: "instant" });
   }
+  close.onclick = () => { toggleExpanded(false); visit(null); expand.focus({preventScroll:true}); };
   expand.onclick = () => toggleExpanded(!root.hasAttribute("data-expanded"));
   root.querySelector<HTMLAnchorElement>(".field__down")!.onclick = () => toggleExpanded(false);
   root.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") toggleExpanded(false);
+    if (e.key === "Escape") close.click();
   });
   // 冒頭の移動は一度だけ。戻る操作や見出しへの直行時は静止する。
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -229,7 +233,7 @@ export function explore(root: HTMLElement) {
     if (layer.offsetWidth * initial * devicePixelRatio > 1920) {
       setTimeout(sharpen, 2000);
     }
-    if (reduce.matches || location.hash || window.scrollY > 0) return;
+    if (reduce.matches || location.hash || window.scrollY > 0 || root.getBoundingClientRect().top >= innerHeight) return;
     const dest = image.style.transform;
     const intro = image.animate([
       { transform: dest + " scale(1.22)" },

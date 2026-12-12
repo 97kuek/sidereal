@@ -5,7 +5,7 @@
   <div class="search__panel">
     <div class="search__head">
       <h2 id="site-search-title" class="search__title">サイト内検索</h2>
-      <button type="button" class="search__close" data-search-close>閉じる</button>
+      <button type="button" class="search__close" aria-label="閉じる" title="閉じる" data-search-close></button>
     </div>
     <form class="search__form" role="search" data-search-form>
       <label class="visually-hidden" for="site-search-input">検索語</label>
@@ -21,6 +21,7 @@
         aria-describedby="site-search-status"
       />
     </form>
+    <a class="search__guide" href="/glossary.html">天文用語ガイド</a>
     <button type="button" class="search__tag" data-search-tag hidden></button>
     <p id="site-search-status" class="search__status" role="status" aria-live="polite" data-search-status></p>
     <button type="button" class="search__retry" data-search-retry hidden>再読み込み</button>
@@ -82,6 +83,7 @@
     }
 
     function render() {
+      dialog.querySelector<HTMLElement>(".search__guide")!.hidden = !!tag || !!input.value;
       list.replaceChildren();
       retry.hidden = !failed;
       if (failed) {

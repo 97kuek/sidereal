@@ -15,6 +15,7 @@
   --dust: #2c5f80;
 
   --font: "BIZ UDPMincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --type-credit: .6875rem;
   --type-small: 1rem;
   --type-body: 1.1875rem;
   --type-title: 2rem;
@@ -151,7 +152,7 @@ h1, h2, h3,
 
 .credit {
   margin: 0;
-  font: var(--type-small)/1.6 var(--font);
+  font: var(--type-credit)/1.6 var(--font);
   color: var(--ink-3);
 }
 
@@ -461,7 +462,6 @@ h1, h2, h3,
 }
 .figure--compare figcaption { color: var(--ink-2); }
 .figure--compare .fig-no { color: var(--accent); }
-.figure--compare .credit { color: var(--ink-2); }
 
 /* 本文幅の図版 */
 .figure--inline img { width: 100%; }
@@ -474,8 +474,8 @@ h1, h2, h3,
 /* ---------- 図：画像比較 ---------- */
 
 .compare__frame {
-  width: min(100%, calc((100vh - 15rem) * 1931 / 1817));
-  width: min(100%, calc((100svh - 15rem) * 1931 / 1817));
+  width: min(100%, calc((100vh - 12rem) * 1931 / 1817));
+  width: min(100%, calc((100svh - 12rem) * 1931 / 1817));
   min-width: min(100%, 300px);
   margin: 0 auto;
 }
@@ -531,28 +531,26 @@ h1, h2, h3,
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -1px;
-  width: 2px;
-  background: var(--ink);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--paper) 55%, transparent);
+  left: -1.5px;
+  width: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 55%);
 }
 
 .compare__handle {
   position: absolute;
   top: 50%;
   left: calc(var(--handle-shift, 0) * 1px);
-  width: 44px;
-  height: 44px;
+  width: 60px;
+  height: 48px;
   transform: translate(-50%, -50%);
   display: grid;
   place-items: center;
   border-radius: 0;
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--ink-3);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
-  font-size: var(--type-small);
-  font-weight: 700;
+  background: #fff;
+  color: #171717;
+  border: 1px solid rgb(0 0 0 / 40%);
+  box-shadow: 0 1px 5px rgb(0 0 0 / 50%);
   cursor: grab;
   touch-action: none;
 }

@@ -39,8 +39,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .pico button[aria-pressed=true] { border-bottom: 2px solid var(--ink); }
-.compare__controls.pico button { border: 0; min-width: 44px; padding-inline: 0.65rem; }
-.compare__controls.pico button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 0.4em; }
+.compare__controls.pico button { border: 0; text-decoration: none; min-width: 44px; padding-inline: 0.65rem; }
 .compare__controls [data-compare-set="50"] { display: inline-grid; place-items: center; }
 .pico :is(input,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .pico [type=range] {

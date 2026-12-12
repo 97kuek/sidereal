@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { terms } from "../lib/terms";
+const groups = [...new Set(terms.map(t => t.group))];
+---
+<BaseLayout title="天文用語ガイド｜SIDEREAL" description="赤外線の写真や天体の温度を理解するための言葉を、光と色、天体と観測、温度と放射に分けて解説します。">
+  <article class="guide">
+    <h1>天文用語ガイド</h1>
+    <div class="guide-tools">
+      <button type="button" hidden data-return>記事に戻る</button>
+      <input type="search" aria-label="用語を探す" placeholder="用語・読みで探す" />
+    </div>
+    <p hidden role="status">該当する用語はありません。</p>
+    {groups.map(group => (
+      <section>
+        <h2>{group}</h2>
+        {terms.filter(t => t.group === group).map(term => (
+          <div class="term" id={term.id}>
+            <h3>{term.name}<small>{term.reading}</small></h3>
+            <p>{term.description}</p>
+            <a href={term.source}>出典　{term.sourceLabel}</a>
+          </div>
+        ))}
+      </section>
+    ))}
+  </article>
+</BaseLayout>
+<script>
+  const guide = document.querySelector<HTMLElement>(".guide")!;
+  const input = guide.querySelector("input")!;
+  const back = guide.querySelector<HTMLButtonElement>("[data-return]")!;
+  if (document.referrer && history.length > 1) {
+    const from = new URL(document.referrer);
+    if (from.origin === location.origin && from.pathname.endsWith(".html") && from.pathname !== location.pathname) {
+      back.hidden = false;
+      back.onclick = () => history.back();
+    }
+  }
+  const norm = (s:string) => s.normalize("NFKC").toLowerCase().replace(/\s/g,"")
+    .replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+  function filter() {
+    const q = norm(input.value);
+    let count = 0;
+    for (const group of guide.querySelectorAll("section")) {
+      let found = 0;
+      for (const term of group.querySelectorAll<HTMLElement>(".term")) {
+        term.hidden = !norm(term.querySelector("h3")!.textContent ?? "").includes(q);
+        if (!term.hidden) found++;
+      }
+      group.hidden = found === 0;
+      count += found;
+    }
+    guide.querySelector<HTMLElement>("[role=status]")!.hidden = count > 0;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  input.addEventListener("input",filter);
+</script>
+<style>
+  .guide { max-width: calc(var(--measure) + 2 * var(--gutter)); margin: 2rem auto 4rem; padding-inline: var(--gutter); }
+  h1 { font-size: var(--type-title); margin: 0; }
+  .guide-tools {
+    display: flex; align-items: center; gap: 1rem; padding-block: .65rem;
+    background: var(--paper); position: sticky; top: calc(var(--masthead-h) + 1px);
+    font-size: var(--type-small);
+  }
+  button { white-space: nowrap; color: var(--ink); background: none; border: none; text-decoration: underline; text-underline-offset: .25rem; cursor: pointer; padding: 0; }
+  input { flex: 1; min-width: 0; border: 1px solid var(--rule); border-radius: 0; background: transparent; color: var(--ink); padding: .4rem .7rem; }
+  input::placeholder { color: var(--ink-3); }
+  h2 { border-bottom: 2px solid var(--ink); padding: .5rem 0; margin: 1.5rem 0 0; }
+  .term { padding: 1.6rem 0; border-bottom: 1px solid var(--rule); scroll-margin-top: 4rem; }
+  h3 { margin: 0; display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 1rem; }
+  small, .term a { color: var(--ink-3); font-size: var(--type-small); font-weight: 400; }
+  .term p { margin: .65rem 0 .2rem; }
+  .term:target h3 { color: var(--accent); }
+</style>

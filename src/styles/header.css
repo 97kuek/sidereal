@@ -37,9 +37,9 @@ header.masthead .masthead__desc {
 
 header.masthead .masthead__nav { flex: none; }
 
-/* 表紙だけ、広い画面では誌名を大きく（高さは 56px に収まる） */
-@media (min-width: 681px) {
-  header.masthead--cover .masthead__title { font-size: var(--type-title); }
+/* 全ページ共通で、広い画面では誌名を大きく（高さは 56px に収まる） */
+@media (min-width: 800px) {
+  header.masthead .masthead__title { font-size: var(--type-title); }
 }
 
 /* 検索ボタン（lucide-static の search） */
@@ -193,3 +193,8 @@ dialog.search::backdrop { background: rgb(0 0 0 / 0.55); }
   .search__panel { max-height: none; }
   .search__results { overflow: visible; }
 }
+
+.search__close { width: 44px; padding: 0; display: grid; place-items: center; border: 0; }
+.search__close::before { content: ""; width: 23px; height: 23px; background: currentColor; mask: url("lucide-static/icons/x.svg") center / contain no-repeat; }
+.search__guide { align-self: flex-start; color: var(--ink-2); }
+@media (max-width: 720px) { header.masthead .guide-link { display: none; } }

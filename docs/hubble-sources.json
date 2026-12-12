@@ -14,5 +14,21 @@
     "image": "https://cdn.esahubble.org/archives/images/large/opo9544a.jpg",
     "credit": "Jeff Hester and Paul Scowen (Arizona State University), and NASA/ESA",
     "terms": "https://esahubble.org/copyright/"
+  },
+  {
+    "slug": "heic2017a",
+    "title": "木星と衛星エウロパ",
+    "source": "https://esahubble.org/images/heic2017a/",
+    "image": "https://cdn.esahubble.org/archives/images/large/heic2017a.jpg",
+    "credit": "NASA, ESA, A. Simon (Goddard Space Flight Center), and M. H. Wong (University of California, Berkeley) and the OPAL team.",
+    "terms": "https://esahubble.org/copyright/"
+  },
+  {
+    "slug": "heic1917a",
+    "title": "土星の環（ハッブル）",
+    "source": "https://esahubble.org/images/heic1917a/",
+    "image": "https://cdn.esahubble.org/archives/images/large/heic1917a.jpg",
+    "credit": "NASA, ESA, A. Simon (Goddard Space Flight Center), and M.H. Wong (University of California, Berkeley)",
+    "terms": "https://esahubble.org/copyright/"
   }
 ]

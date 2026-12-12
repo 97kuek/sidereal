@@ -24,6 +24,7 @@
     "d3-interpolate": "3.0.2",
     "lucide-static": "1.91.0",
     "motion": "15.0.2",
+    "photoswipe": "5.4.4",
     "swiper": "12.2.0"
   },
   "devDependencies": {

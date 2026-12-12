@@ -1,0 +1,125 @@
+---
+import { photos, CC_BY } from "../lib/photos";
+const scenes = [
+  {
+    slug: "heic1917a", name: "土星の環", date: "2019年6月20日",
+    alt: "薄い黄土色の土星を何重もの白い環が囲む。",
+    note: "一枚の円盤に見える環も、近くで見ると無数の氷の粒や岩のかけらだ。",
+    fact: "https://science.nasa.gov/saturn/facts/", next: "木星へ",
+  },
+  {
+    slug: "heic2017a", name: "木星の大赤斑", date: "2020年8月25日",
+    alt: "横縞の雲に赤い楕円が浮かぶ木星と、その左に小さく光る衛星エウロパ。",
+    note: "縞模様の中にある赤い楕円。地球がすっぽり入るほど大きな嵐が渦を巻いている。",
+    fact: "https://science.nasa.gov/jupiter/facts/", next: "深宇宙の写真へ",
+  }
+].map(s=>({...s, photo:photos.find(p=>p.slug===s.slug)!}));
+---
+<section class="tour" aria-label="ハッブル宇宙望遠鏡の写真">
+  <div class="spread">
+    {scenes.map((s,i)=>(
+      <figure class:list={["plate",i ? "jupiter":"saturn"]} id={i ? "jupiter":"saturn"}>
+        <div class="sky">
+          <img src={`/planets/${s.slug}.jpg`} alt={s.alt} width={i ? 1663 : 2505} height={i ? 1375 : 1592} fetchpriority={i ? "low":"high"} draggable="false" />
+        </div>
+        <figcaption>
+          <div class="caption">
+            <h2>{s.name}</h2>
+            <p>{s.note} <a class="fact" href={s.fact}>NASA</a></p>
+          </div>
+          <a class="lower" title={s.next} aria-label={s.next} href={i ? "#deep-sky":"#jupiter"}></a>
+          <div class="credit">
+            <a href={s.photo.source}>Hubble　{s.date}</a>　{s.photo.credit}　<a href={CC_BY}>CC BY 4.0</a>
+          </div>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</section>
+<script>
+  import { scroll } from "motion";
+  const tour = document.querySelector<HTMLElement>(".tour")!;
+  const frames = [...tour.querySelectorAll<HTMLElement>(".plate")];
+  const prefersStill = matchMedia("(prefers-reduced-motion: reduce), (max-height:529px)");
+  let stop: (()=>void) | undefined;
+  function setup() {
+    stop?.();
+    for (const f of frames) {
+      f.inert = false;
+      f.removeAttribute("style");
+    }
+    tour.toggleAttribute("data-tour", !prefersStill.matches);
+    if (prefersStill.matches) return;
+    const header = document.querySelector("header")!.offsetHeight;
+    frames[1].inert = true;
+    const clamp = (x:number) => Math.min(1,Math.max(0,x));
+    stop = scroll(p=>{
+      const t = clamp((p-.17)/.55);
+      const ease = t*t*(3-2*t);
+      frames[0].style.setProperty("--light", String(1-clamp(ease*1.4)));
+      frames[1].style.setProperty("--light", String(clamp((ease-.23)*1.3)));
+      frames[0].style.setProperty("--zoom", String(1+p*.42));
+      frames[1].style.setProperty("--zoom", String(.71+.36*p));
+      frames[0].inert = t>=.5;
+      frames[1].inert = t<.5;
+    }, {target:tour, offset:[`start ${header}px`,"end end"]});
+  }
+  setup();
+  prefersStill.addEventListener("change",setup);
+  frames[0].querySelector("a.lower")!.addEventListener("click", e=>{
+    if (prefersStill.matches) return;
+    e.preventDefault();
+    const y = tour.getBoundingClientRect().bottom + window.scrollY - window.innerHeight;
+    window.scrollTo({top:y,behavior:"smooth"});
+  });
+</script>
+<style>
+  .tour { --height: calc(100svh - var(--masthead-h) - 1px); }
+  .plate {
+    margin: 0; height: max(31rem, var(--height)); overflow: hidden;
+    position: relative; background: #000; color: #f2ede1; isolation: isolate;
+    opacity: var(--light,1);
+  }
+  .jupiter { background:#020202; }
+  .sky { position: absolute; inset: 0; display: grid; place-items: center; transform: scale(var(--zoom,1)); }
+  .sky img { position:absolute; max-width:none; height:auto; user-select:none; }
+  .saturn img { width: min(143vw, 244svh); top: 42%; left: 54%; transform: translate(-50%,-50%); }
+  .jupiter img { width:min(82vw,114svh); top:43%; left:52%; transform: translate(-50%,-50%); }
+  figcaption {
+    position:absolute; inset:auto 0 0; padding: min(17svh, 10rem) var(--gutter) 1.2rem;
+    background:linear-gradient(transparent, rgb(0 0 0 / .86) 70%);
+    display:grid; grid-template-columns: minmax(0,1fr) auto; align-items:center; gap:.9rem 1rem;
+    color:inherit; font: var(--type-small)/1.55 var(--font);
+  }
+  h2 { margin:0; letter-spacing:.08em; font:700 var(--type-title)/1.45 var(--font); }
+  p { margin:.4rem 0 0; font-size:var(--type-body); text-wrap:pretty; }
+  .credit { grid-column:1/-1; color:#bab4a9; font-size:var(--type-credit); line-height:1.5; }
+  .fact { font-size:var(--type-small); color:#bab4a9; }
+  a:hover { color:inherit; }
+  .lower { width:44px; height:44px; display:grid; place-items:center; }
+  .lower::before {
+    content:""; width:26px; height:26px; background:currentColor;
+    mask: url("lucide-static/icons/arrow-down.svg") center / contain no-repeat;
+  }
+  @media (max-width: 780px) {
+    .saturn img { width:151vw; top:37%; left:50%; }
+    .jupiter img { width:111vw; top:34%; left:46%; }
+    p { font-size:var(--type-small); }
+    figcaption { padding-bottom:1rem; }
+  }
+  @media (min-height: 530px) {
+    .tour[data-tour] { height: calc(var(--height) + 122svh); background:#000; }
+    [data-tour] .spread { height:var(--height); position:sticky; top:calc(var(--masthead-h) + 1px); }
+    [data-tour] .plate { position:absolute; inset:0; height:100%; }
+    [data-tour] .jupiter { opacity:var(--light,0); }
+    [data-tour] .plate[inert] { pointer-events:none; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .saturn .sky img { animation: arrive 1800ms cubic-bezier(.16,.76,.25,1) both; }
+    .lower::before { transition:transform 240ms ease; }
+    .lower:hover::before { transform:translateY(5px); }
+    .saturn .lower::before { animation: descend 1.6s ease-in-out 1.4s 2; }
+  }
+  @keyframes arrive { from {opacity:.06; transform:translate(-50%,-45%) scale(.72)} to {opacity:1; transform:translate(-50%,-50%) scale(1)} }
+  @keyframes descend { 50% { transform:translateY(7px); } }
+</style>

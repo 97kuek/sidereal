@@ -5,6 +5,7 @@ const origin = new URL(process.env.SITE_URL || 'http://localhost').origin;
 const root = new URL(process.env.SITE_URL || origin);
 root.pathname = root.pathname.replace(/\/+$/, '') + '/';
 const files = readdirSync('dist').filter(name => name.endsWith('.html'));
+const articleFiles = files.filter(n => n !== "index.html" && n !== "glossary.html");
 const read = name => readFileSync('dist/' + name, 'utf8');
 const html = new Map(files.map(name => [name, read(name)]));
 assert(html.has('index.html'));
@@ -15,7 +16,7 @@ for (const [name, body] of html) {
   if (process.env.SITE_URL) {
     assert(body.includes('rel="canonical" href="' + url.href + '"'), name + ' canonical');
     assert(sitemap.includes('<loc>' + url.href + '</loc>'), name + ' sitemap');
-    if (name !== 'index.html') assert(rss.includes('<link>' + url.href + '</link>'), name + ' RSS');
+    if (articleFiles.includes(name)) assert(rss.includes('<link>' + url.href + '</link>'), name + ' RSS');
   } else {
     assert(body.includes('name="robots" content="noindex"'), name + ' robots');
   }
@@ -34,7 +35,7 @@ for (const [name, body] of html) {
 console.log('Verified ' + files.length + ' pages and their internal links.');
 
 const index = JSON.parse(read('search-index.json')).articles;
-assert.deepEqual(index.map(a => a.u).sort(), files.filter(n => n !== 'index.html').map(n => root.pathname + n).sort(), 'search visibility');
+assert.deepEqual(index.map(a => a.u).sort(), articleFiles.map(n => root.pathname + n).sort(), 'search visibility');
 for (const a of index) {
   assert(!a.s && a.t && a.x && Array.isArray(a.g), 'search fields: ' + a.u);
 }
@@ -42,7 +43,7 @@ const robots = read('robots.txt');
 const guide = read('llms.txt');
 assert(guide.startsWith('# SIDEREAL\n'));
 const listed = [...guide.matchAll(/^- \[.*?\]\(([^)]+)\)/gm)].map(([, url]) => url);
-const articles = files.filter(n => n !== 'index.html').map(n =>
+const articles = articleFiles.map(n =>
   process.env.SITE_URL ? new URL(n, root).href : '/' + n);
 assert.deepEqual(listed.sort(), articles.sort(), 'llms.txt');
 if (process.env.SITE_URL) {

@@ -23,9 +23,9 @@ const width = thumb ? 320 : href ? 800 : 1440;
       <img src={photo.original} alt={thumb ? "" : alt ?? photo.title} loading="lazy" decoding="async" />
     )}
   </a>
-  <figcaption class="credit">
+  <figcaption>
     {no && <span class="fig-no">{no}</span>}<slot />
-    <a href={photo.source}>{photo.title}</a>　{photo.credit}
-    {photo.esa && <>　<a href={CC_BY}>CC BY 4.0</a></>}
+    <span class="credit" style="display:block"><a href={photo.source}>{photo.title}</a>　{photo.credit}
+    {photo.esa && <>　<a href={CC_BY}>CC BY 4.0</a></>}</span>
   </figcaption>
 </figure>

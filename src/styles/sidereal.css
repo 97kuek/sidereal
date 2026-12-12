@@ -180,3 +180,17 @@
 }
 .older__summary:hover { color: var(--accent); }
 .older__count { margin-left: 1rem; font-weight: 400; color: var(--ink-3); }
+
+/* 読み進めるのに不要な計算過程は開いて読めるようにする。 */
+.article-body > details {
+  margin-block: 1.75rem; font-size: var(--type-small);
+  color: var(--ink-2);
+}
+.article-body > details > summary {
+  padding-block: .85rem; border-block: 1px solid var(--rule); cursor: pointer;
+  color: var(--ink); font-weight: 700;
+}
+.article-body > details[open] > summary { margin-block-end: 1rem; }
+.article-body a[href*="glossary.html#"] {
+  text-decoration: underline dotted var(--ink-3); text-underline-offset: .23em;
+}

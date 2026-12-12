@@ -19,7 +19,7 @@
   background: currentColor;
   mask: var(--icon) center / contain no-repeat;
 }
-.drag-grip { --icon: url("lucide-static/icons/chevrons-left-right.svg"); }
+.drag-grip { width: 32px; height: 32px; --icon: url("lucide-static/icons/chevrons-left-right.svg"); }
 .split-images { --icon: url("lucide-static/icons/columns-2.svg"); }
 @media (forced-colors: active) {
   .drag-grip, .split-images { forced-color-adjust: none; background: ButtonText; }
