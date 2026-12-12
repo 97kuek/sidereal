@@ -1,0 +1,182 @@
+/* SIDEREAL — 誌名・配色A（墨黒・生成り・真鍮）と、Markdown本文の組版。site.css の後に読み込む。 */
+
+
+/* ---------- 配色A ---------- */
+:root[data-theme="light"] {
+  --paper: #f2ede1;
+  --ink: #1c1a16;
+  --ink-2: #433f37;
+  --ink-3: #655f53;
+  --rule: #cfc6b3;
+  --accent: #7a6232;
+}
+:root:not([data-theme="light"]) {
+  --paper: #12110f;
+  --ink: #ebe3d3;
+  --ink-2: #c9c0af;
+  --ink-3: #9d9585;
+  --rule: #3a362e;
+  --accent: #ad9361;
+}
+:where(html:not([data-theme="light"])) .masthead,
+:where(html:not([data-theme="light"])) .section-head,
+:where(html:not([data-theme="light"])) .sources h2,
+:where(html:not([data-theme="light"])) .site-foot { border-color: #4d473c; }
+
+/* ---------- 上部の帯（全ページ共通） ---------- */
+.masthead__title, .site-foot__name { letter-spacing: 0.12em; text-decoration: none; }
+.masthead__inner { padding-block: 1.05rem; }
+.masthead__nav { align-items: center; gap: 1.2rem; color: var(--ink-2); }
+.masthead__nav a, .theme-toggle { min-height: 44px; display: inline-flex; align-items: center; }
+@media (max-width: 480px) {
+  .masthead__inner { padding-block: 0.5rem; gap: 0.25rem; }
+  .masthead__nav { gap: 0.85rem; }
+  .masthead__title { letter-spacing: 0.07em; }
+}
+@media (max-width: 394px) {
+  .masthead__title { letter-spacing: 0.12em; font-size: var(--type-body); }
+}
+
+/* ---------- 記事本文（Markdown） ---------- */
+.article-body > :not(.figure) {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.article-body > p,
+.article-body > ul > li,
+.article-body > ol > li { text-align: justify; text-justify: inter-character; }
+.article-body > p { margin-block: 0 1.15em; }
+.article-body > h2 { margin-block: 2.6em 0.9em; font-size: var(--type-body); line-height: 1.5; font-weight: 700; }
+.article-body > h3 { margin-block: 1.8em 0.6em; font: 700 var(--type-body)/1.5 var(--font); letter-spacing: 0.04em; }
+.article-body > ul,
+.article-body > ol { margin-block: 0 1.4em; padding-left: calc(var(--gutter) + 1.2em); }
+.article-body > ul > li,
+.article-body > ol > li { margin-bottom: 0.45em; }
+.article-body a { text-decoration-color: var(--accent); }
+.article-body > .cue {
+  margin-block: 1.8em;
+  padding-left: calc(var(--gutter) + 1em);
+  font-weight: 600;
+  position: relative;
+}
+.article-body > .cue::before {
+  content: "";
+  position: absolute;
+  left: var(--gutter);
+  top: 0;
+  bottom: 0;
+  border-left: 3px solid var(--accent);
+}
+.article-body > .sources { margin-top: 3.5rem; }
+.article-body > .sources > ul { padding-left: 1.2em; }
+
+/* リンク：長いURLでも横に溢れない */
+.article-body a {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  overflow-wrap: anywhere;
+}
+.article-body a:hover { color: var(--accent); }
+
+/* 画像（Markdown の ![]()）。段落内に単独で置かれる前提 */
+.article-body > p > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.8em auto;
+}
+.article-body > p:has(> img:only-child) { text-align: center; }
+.article-body > p > img + em,
+.article-body > p > img + br + em {
+  display: block;
+  margin-top: -1.2em;
+  font: normal var(--type-small)/1.6 var(--font);
+  color: var(--ink-3);
+  text-align: left;
+}
+
+/* 表（Markdown の |）。狭い画面でもページ全体は溢れず、表の中だけ横に送れる */
+.article-body > table {
+  display: block;
+  width: fit-content;
+  max-width: min(100%, calc(var(--measure) + 2 * var(--gutter)));
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-block: 1.6em 1.8em;
+  border-collapse: collapse;
+  font: var(--type-small)/1.6 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.article-body > table th,
+.article-body > table td {
+  padding: 0.55em 0.8em;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.article-body > table thead th {
+  font-weight: 400;
+  font-size: var(--type-small);
+  color: var(--ink-3);
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
+}
+.article-body > table tbody tr:last-child > * { border-bottom: 0; }
+.article-body > table th:first-child,
+.article-body > table td:first-child { padding-left: 0; }
+.article-body > table tr > :last-child { padding-right: 0; }
+@media (max-width: 560px) {
+  .article-body > table { font-size: var(--type-small); }
+  .article-body > table th,
+  .article-body > table td { padding-inline: 0.45em; }
+  .article-body > table thead th { white-space: normal; }
+}
+
+/* ---------- 下書き・公開予約の表示（dev:drafts のみで出る） ---------- */
+/* 誌面は通常と同じ配色のまま、真鍮色の短い文字だけで状態を示す */
+.status {
+  display: inline-block;
+  margin-left: 0.8em;
+  font: 700 var(--type-small)/1.5 var(--font);
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.status-banner {
+  margin: 0 0 1.4rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--rule);
+  font: var(--type-small)/1.6 var(--font);
+  color: var(--ink-2);
+}
+.status-banner .status { margin: 0 0.8em 0 0; }
+
+.cover > .status-banner { margin: 0.4rem var(--gutter) 0.8rem; }
+@media (min-width: 960px) {
+  .cover > .status-banner { grid-column: 1 / -1; margin-inline: 0; }
+}
+
+.article-item__meta .status { display: inline; margin: 0; line-height: inherit; vertical-align: baseline; }
+
+/* ---------- 新着：表紙のみ・以前の記事 ---------- */
+.latest__empty {
+  margin: 1rem 0 0;
+  font: var(--type-small)/1.7 var(--font);
+  color: var(--ink-3);
+}
+.older { margin-top: 0.4rem; }
+.older__summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+  font: 700 var(--type-small)/1.5 var(--font);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  list-style: revert;
+  display: list-item;
+}
+.older__summary:hover { color: var(--accent); }
+.older__count { margin-left: 1rem; font-weight: 400; color: var(--ink-3); }

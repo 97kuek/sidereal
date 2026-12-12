@@ -1,0 +1,8 @@
+---
+interface Props { id: string; no: string; credit?: string }
+const { id, no, credit } = Astro.props;
+---
+<figcaption id={id}>
+  <span class="fig-no">{no}</span><slot />
+  {credit && <span class="credit" style="display:block">{credit}</span>}
+</figcaption>

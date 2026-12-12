@@ -1,0 +1,52 @@
+---
+import { render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArticleHeader from "../components/ArticleHeader.astro";
+import ArticleGallery from "../components/ArticleGallery.astro";
+import ArticlePhoto from "../components/ArticlePhoto.astro";
+import { getPublishedArticles, pickFeatured, pickRelated, type Article } from "../lib/articles";
+import { articleJsonLd } from "../lib/seo";
+import { SITE } from "../lib/site";
+
+export async function getStaticPaths() {
+  const articles = await getPublishedArticles();
+  const featured = pickFeatured(articles);
+  return articles.map((entry) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      related: pickRelated(entry, articles),
+      isFeature: entry.id === featured?.id,
+    },
+  }));
+}
+
+interface Props { entry: Article; related: Article[]; isFeature: boolean; }
+const { entry, related, isFeature } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const fullTitle = d.subtitle ? `${d.title}　${d.subtitle}` : d.title;
+// 本文ですでに同じ写真を使っている記事には重ねて出さない
+const leadPhoto = d.leadPhotoAlt && d.thumbnail && !entry.body?.includes(`"${d.thumbnail}"`) ? d.thumbnail : undefined;
+---
+<BaseLayout
+  title={`${fullTitle}｜${SITE.name}`}
+  description={d.description}
+  ogTitle={fullTitle}
+  ogType="article"
+  image={d.cover?.src}
+  imageAlt={d.cover?.alt}
+  jsonLd={articleJsonLd(entry, Astro.site)}
+  current={isFeature ? "feature" : undefined}
+>
+  <article class="story">
+    <div class="reading-progress" aria-hidden="true"></div>
+    <ArticleHeader entry={entry} />
+    <div class="article-body">
+      {leadPhoto && <ArticlePhoto slug={leadPhoto} alt={d.leadPhotoAlt} />}
+      <Content />
+    </div>
+  </article>
+
+  <ArticleGallery variant="related" articles={related} />
+</BaseLayout>

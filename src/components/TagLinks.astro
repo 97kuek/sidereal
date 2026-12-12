@@ -1,0 +1,31 @@
+---
+// タグを /?tag=... へのリンクにする。検索ダイアログ側がこのクエリを受け取る。
+interface Props { tags: string[]; max?: number; class?: string }
+const { tags, max = 2, class: classes } = Astro.props;
+const shown = [...new Set(tags)].slice(0, max);
+---
+{shown.length > 0 && (
+  <ul class:list={["tag-links", classes]} aria-label="タグで探す">
+    {shown.map((t) => <li><a href={`/?tag=${encodeURIComponent(t)}`}>#{t}</a></li>)}
+  </ul>
+)}
+
+<style>
+  .tag-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: var(--type-small)/1.7 var(--font);
+  }
+  .tag-links li { border: 0; }
+  .tag-links a {
+    color: var(--ink-3);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-underline-offset: 0.2em;
+  }
+  .tag-links a:is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: currentColor; }
+</style>

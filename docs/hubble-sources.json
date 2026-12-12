@@ -1,0 +1,18 @@
+[
+  {
+    "slug": "hubble-ultra-deep-field",
+    "title": "ハッブル・ウルトラ・ディープ・フィールド",
+    "source": "https://esahubble.org/images/heic0406a/",
+    "image": "https://cdn.esahubble.org/archives/images/publicationjpg/heic0406a.jpg",
+    "credit": "NASA, ESA, and S. Beckwith (STScI) and the HUDF Team",
+    "terms": "https://esahubble.org/copyright/"
+  },
+  {
+    "slug": "hubble-pillars-1995",
+    "title": "わし星雲の「創造の柱」（1995年）",
+    "source": "https://esahubble.org/images/opo9544a/",
+    "image": "https://cdn.esahubble.org/archives/images/large/opo9544a.jpg",
+    "credit": "Jeff Hester and Paul Scowen (Arizona State University), and NASA/ESA",
+    "terms": "https://esahubble.org/copyright/"
+  }
+]

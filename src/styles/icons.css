@@ -1,0 +1,31 @@
+/* Lucide配布のアイコンを表示する。ボタン名はtheme.jsが更新。 */
+.theme-toggle { --icon: url("lucide-static/icons/sun.svg"); }
+[data-theme="light"] .theme-toggle { --icon: url("lucide-static/icons/moon.svg"); }
+.theme-toggle::after {
+  content: "";
+  width: 21px;
+  height: 21px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .theme-toggle::after { forced-color-adjust: none; background: ButtonText; }
+}
+
+.drag-grip, .split-images {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  background: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+.drag-grip { --icon: url("lucide-static/icons/chevrons-left-right.svg"); }
+.split-images { --icon: url("lucide-static/icons/columns-2.svg"); }
+@media (forced-colors: active) {
+  .drag-grip, .split-images { forced-color-adjust: none; background: ButtonText; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-toggle::after { transition: rotate var(--motion-figure) var(--ease-expressive); }
+  [data-theme="light"] .theme-toggle::after { rotate: -28deg; }
+}

@@ -1,0 +1,31 @@
+---
+import { Image } from "astro:assets";
+import { photoFor, CC_BY } from "../lib/photos";
+interface Props {
+  slug: string;
+  href?: string;
+  id?: string;
+  no?: string;
+  alt?: string;
+  /** thumb：次に読む用の小さな写真。題名リンクと並べるので写真は装飾扱い、出典は全文を下に出す */
+  variant?: "thumb";
+}
+const { slug, href, id, no, alt, variant } = Astro.props;
+const photo = await photoFor(slug);
+const thumb = variant === "thumb";
+const width = thumb ? 320 : href ? 800 : 1440;
+---
+<figure id={id} class:list={["article-photo", thumb && "article-photo--thumb", !href && "figure figure--inline"]}>
+  <a href={href ?? photo.original} tabindex={href ? -1 : undefined} aria-hidden={thumb ? "true" : undefined}>
+    {photo.meta ? (
+      <Image src={photo.meta} alt={thumb ? "" : alt ?? photo.title} width={width} quality={93} loading="lazy" />
+    ) : (
+      <img src={photo.original} alt={thumb ? "" : alt ?? photo.title} loading="lazy" decoding="async" />
+    )}
+  </a>
+  <figcaption class="credit">
+    {no && <span class="fig-no">{no}</span>}<slot />
+    <a href={photo.source}>{photo.title}</a>　{photo.credit}
+    {photo.esa && <>　<a href={CC_BY}>CC BY 4.0</a></>}
+  </figcaption>
+</figure>

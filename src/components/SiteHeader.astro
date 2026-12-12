@@ -1,0 +1,39 @@
+---
+import { SITE } from "../lib/site";
+import { getPublishedArticles, pickFeatured, articlePath } from "../lib/articles";
+import SearchDialog from "./SearchDialog.astro";
+
+interface Props {
+  variant?: "cover" | "compact";
+  current?: "home" | "feature";
+}
+const { variant = "compact", current } = Astro.props;
+const featured = pickFeatured(await getPublishedArticles());
+const isCover = variant === "cover";
+---
+<header class:list={["masthead", { "masthead--cover": isCover }]}>
+  <div class="masthead__inner">
+    {isCover ? (
+      <h1 class="masthead__title"><a href="/" aria-current="page">{SITE.name}</a></h1>
+    ) : (
+      <a class="masthead__title" href="/">{SITE.name}</a>
+    )}
+    <span class="masthead__desc">{SITE.tagline}</span>
+    <nav class="masthead__nav" aria-label="サイト内">
+      {featured && (
+        <a href={articlePath(featured)} aria-current={current === "feature" ? "page" : undefined}>特集</a>
+      )}
+      <a href="/#latest">新着</a>
+      <button
+        type="button"
+        class="search-toggle"
+        aria-label="サイト内を検索"
+        title="サイト内を検索"
+        aria-haspopup="dialog"
+        aria-controls="site-search"
+        data-search-open
+      ></button>
+    </nav>
+  </div>
+</header>
+<SearchDialog />

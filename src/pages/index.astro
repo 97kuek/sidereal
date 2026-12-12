@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ArticleGallery from "../components/ArticleGallery.astro";
+import DeepField from "../components/DeepField.astro";
+import { getPublishedArticles } from "../lib/articles";
+import { SITE } from "../lib/site";
+const articles = await getPublishedArticles();
+---
+<BaseLayout
+  title={`${SITE.name}｜${SITE.tagline}`}
+  description={SITE.description}
+  image="/field/heic0406a/preview.webp"
+  imageAlt="ハッブル・ウルトラ・ディープ・フィールド"
+  header="cover"
+  current="home"
+>
+  <DeepField />
+  <ArticleGallery articles={articles} variant="home" />
+</BaseLayout>

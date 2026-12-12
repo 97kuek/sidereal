@@ -1,0 +1,55 @@
+@import "@picocss/pico/css/pico.conditional.css" layer(pico);
+
+/* Picoの適用範囲は操作部分のみ。フォントと配色は本文と共通。 */
+.pico {
+  --pico-font-family: var(--font);
+  --pico-font-size: var(--type-small);
+  --pico-border-radius: 0px;
+  --pico-form-element-spacing-vertical: 0.45rem;
+  --pico-form-element-spacing-horizontal: 0.8rem;
+  --pico-form-element-background-color: transparent;
+  --pico-form-element-color: var(--ink);
+  --pico-form-element-border-color: var(--ink-3);
+  --pico-form-element-active-border-color: var(--accent);
+  --pico-form-element-active-background-color: transparent;
+  --pico-form-element-placeholder-color: var(--ink-3);
+  --pico-color: var(--ink);
+  --pico-primary: var(--ink);
+  --pico-primary-hover: var(--ink);
+  --pico-primary-background: var(--ink);
+  --pico-primary-border: var(--ink);
+  --pico-primary-underline: var(--rule);
+  --pico-primary-focus: transparent;
+  --pico-primary-inverse: var(--paper);
+  --pico-range-border-color: var(--ink-3);
+  --pico-range-active-border-color: var(--ink-2);
+  --pico-range-thumb-border-color: var(--paper);
+  --pico-spacing: 0;
+  --pico-typography-spacing-vertical: 0;
+  font-size: var(--type-small);
+}
+.pico button, .pico input { font-family: var(--font); font-size: var(--type-small); margin: 0; min-height: 44px; }
+.pico button { width: auto; line-height: 1.45; }
+.pico .outline { border-color: var(--ink-3); color: var(--ink); }
+.pico button:is(:hover,:focus-visible) { border-color: var(--ink); background: transparent; color: var(--ink); }
+.pico button, .pico button:is(:active,[aria-pressed]) {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pico button[aria-pressed=true] { border-bottom: 2px solid var(--ink); }
+.compare__controls.pico button { border: 0; min-width: 44px; padding-inline: 0.65rem; }
+.compare__controls.pico button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 0.4em; }
+.compare__controls [data-compare-set="50"] { display: inline-grid; place-items: center; }
+.pico :is(input,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.pico [type=range] {
+  --pico-range-thumb-color: var(--series, var(--ink));
+  --pico-range-thumb-active-color: var(--series, var(--accent));
+  min-width: 0;
+  cursor: pointer;
+}
+.pico [type=range]::-webkit-slider-thumb { border-radius: 0; }
+.pico [type=range]::-moz-range-thumb { border-radius: 0; }
+
+@media (prefers-reduced-motion: reduce) { .pico { --pico-transition: none; } }

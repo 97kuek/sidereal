@@ -1,0 +1,160 @@
+---
+import Button from "./ui/Button.astro";
+import { photos, CC_BY } from "../lib/photos";
+
+const field = photos.find(p => p.slug === "hubble-ultra-deep-field")!;
+const preview = "/field/heic0406a/preview.webp";
+// 正方形の原画で測った位置。画面上の座標でなく写真の左上を原点とする。
+const views = [
+  { x: .783, y: .794, title: "渦巻き銀河", text: "黄色い中心から、腕が外側へ巻きながら伸びている。" },
+  { x: .72, y: .924, title: "横から見た銀河", text: "円盤をほぼ真横から見ると、細い線のように写る。" },
+  { x: .595, y: .5, title: "手前の星", text: "十字の光は、望遠鏡の中で星の光が回折した跡だ。" },
+];
+---
+<figure class="field" aria-labelledby="field-title">
+  <div class="field__window" data-field>
+    <div class="field__stage" data-sky>
+      <div class="field__canvas" data-image>
+        <img src={preview} width="1920" height="1920" alt="ろ座の方向に広がる、赤や青や金色の銀河。右下に渦巻きの腕が見える。" fetchpriority="high" decoding="async" draggable="false" />
+      </div>
+      <div class="field__surface" role="group" aria-label="写真の表示範囲。矢印キーで移動、プラスとマイナスで拡大縮小、Homeで元の位置" data-surface></div>
+    </div>
+    <div class="field__map" aria-hidden="true">
+      <img src={preview} width="1920" height="1920" alt="" />
+      <span data-bounds></span>
+    </div>
+    <div class="field__tools" hidden data-field-ui>
+      <Button data-action="expand" aria-label="写真を広げて自由に移動" title="写真を広げて自由に移動" aria-pressed="false" />
+      <Button data-action="in" aria-label="拡大" title="拡大" />
+      <Button data-action="out" aria-label="縮小" title="縮小" />
+      <Button data-action="reset" aria-label="最初の位置に戻す" title="最初の位置に戻す" />
+    </div>
+    <div class="field__base">
+      <div class="field__caption" aria-live="polite" aria-atomic="true">
+        <h2 id="field-title">Hubble Ultra Deep Field</h2>
+        <p>ろ座の一角に写る約1万個の銀河。</p>
+      </div>
+      <div class="field__strip" role="group" aria-label="写真の中で見たい天体" hidden data-field-ui>
+        {views.map(v => (
+          <Button data-target data-x={v.x} data-y={v.y} data-copy={v.text} title={v.title} aria-label={v.title} aria-pressed="false">
+            <img src={preview} width="1920" height="1920" alt="" draggable="false" style={`transform:translate(-${100 * v.x}%, -${100 * v.y}%);transform-origin:0 0`} />
+          </Button>
+        ))}
+      </div>
+      <a class="field__down" href="#latest" aria-label="記事一覧へ" title="記事一覧へ"></a>
+    </div>
+  </div>
+  <figcaption class="credit">
+    <a href={field.source}>ハッブル・ウルトラ・ディープ・フィールド</a>　{field.credit}　<a href={CC_BY}>CC BY 4.0</a>（一部拡大）
+  </figcaption>
+</figure>
+<script>
+  import { explore } from "../scripts/deep-field";
+  const field = document.querySelector<HTMLElement>("[data-field]");
+  if (field) explore(field);
+</script>
+<style>
+  .field__window {
+    position: relative;
+    isolation: isolate;
+    height: clamp(29rem, calc(100svh - var(--masthead-h) - 5.5rem), 68rem);
+    overflow: hidden;
+    /* 写真に重ねる文字は両配色で同じコントラストを保つ */
+    color: #f5efe1;
+    background: var(--paper);
+  }
+  .field__map {
+    position: absolute; z-index: 1; left: var(--gutter); top: 1.3rem;
+    width: clamp(4rem, 9vw, 7.5rem); aspect-ratio: 1;
+    outline: 1px solid rgb(240 228 203 / .55); pointer-events: none; opacity: 0;
+    transition: opacity var(--motion-state) var(--ease-standard);
+  }
+  .field__window:is([data-locating],[data-expanded]) .field__map { opacity: 1; }
+  .field__map span {
+    position: absolute; border: 1px solid currentColor; box-shadow: 0 0 0 1px rgb(0 0 0 / .4);
+  }
+  @media (max-height: 400px) { .field__map { top: .65rem; } }
+  .field__window[data-expanded] { height: calc(100dvh - var(--masthead-h) - 1px); }
+  .field__tools :global([data-action=expand]) { --icon: url("lucide-static/icons/maximize-2.svg"); }
+  .field__tools :global([data-action=expand][aria-pressed=true]) { --icon: url("lucide-static/icons/minimize-2.svg"); }
+  .field__stage { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+  .field__canvas, .field__surface {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: max(100cqw, 100cqh);
+    height: max(100cqw, 100cqh);
+    max-width: none;
+    transform-origin: center;
+  }
+  .field__canvas { pointer-events: none; }
+  .field__canvas > img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 82%; }
+  .field__stage:not([data-ready]) .field__canvas { width: 100%; height: 100%; }
+  .field__canvas :global(.sky-tile) { position: absolute; max-width: none; height: auto; pointer-events: none; }
+  .field__stage:has(:focus-visible) { outline: 2px solid currentColor; outline-offset: -4px; }
+  .field__window::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(0deg, rgb(3 3 4 / .9), transparent 36%),
+                radial-gradient(ellipse 11rem 6rem at 96% 4%, rgb(0 0 0 / .7), transparent);
+  }
+  .field__base, .field__tools {
+    position: absolute; z-index: 1; display: flex; align-items: center;
+    right: max(var(--gutter), (100% - var(--page)) / 2 + var(--gutter));
+  }
+  .field__base {
+    bottom: clamp(1.4rem, 5svh, 3.5rem);
+    left: max(var(--gutter), (100% - var(--page)) / 2 + var(--gutter));
+    gap: 2rem; pointer-events: none;
+  }
+  .field__caption { flex: 1; text-shadow: 0 1px 6px rgb(0 0 0 / .85); }
+  .field__caption h2 { margin: 0; font: 700 var(--type-title)/1.3 var(--font); letter-spacing: .04em; }
+  .field__caption p { margin: .4rem 0 0; font: var(--type-small)/1.7 var(--font); }
+  .field__tools { top: 1rem; filter: drop-shadow(0 1px 3px rgb(0 0 0 / .95)); }
+  .field__strip { display: flex; gap: .65rem; }
+  .field__window :global(button), .field__down {
+    display: grid; place-items: center; background: none; padding: 0; margin: 0;
+    border: 0; border-radius: 0; color: inherit; width: 44px; height: 44px;
+    pointer-events: auto; cursor: pointer; touch-action: manipulation;
+  }
+  .field__window :is(button, a):focus-visible { outline-color: currentColor; }
+  .field__tools :global([data-action=in]) { --icon: url("lucide-static/icons/plus.svg"); }
+  .field__tools :global([data-action=out]) { --icon: url("lucide-static/icons/minus.svg"); }
+  .field__tools :global([data-action=reset]) { --icon: url("lucide-static/icons/rotate-ccw.svg"); }
+  .field__down { --icon: url("lucide-static/icons/arrow-down.svg"); }
+  .field__tools :global(button)::before, .field__down::before {
+    content: ""; width: 24px; height: 24px; background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  .field__strip :global(button) {
+    position: relative; overflow: hidden;
+    width: clamp(4.2rem, 7vw, 6.4rem); height: clamp(3.15rem, 5.25vw, 4.8rem);
+    border: 1px solid rgb(240 228 203 / .45);
+  }
+  .field__strip img { position: absolute; left: 50%; top: 50%; width: 1450%; height: auto; max-width: none; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .field__strip img { transition: width var(--motion-figure) var(--ease-expressive); }
+    .field__strip :global(button:hover) img { width: 1620%; }
+    .field__down::before { transition: transform var(--motion-state) var(--ease-standard); }
+    .field__down:hover::before { transform: translateY(4px); }
+  }
+  .field__strip :global(button:hover) { border-color: currentColor; }
+  .field .credit { max-width: var(--page); margin: .65rem auto 0; padding: 0 var(--gutter); }
+  @media (max-width: 800px) {
+    .field__base { flex-wrap: wrap; gap: 1rem; }
+    .field__caption { flex-basis: 100%; }
+    .field__caption h2 { letter-spacing: 0; }
+    .field__down { margin-left: auto; }
+    .field__window::after { background: linear-gradient(0deg, rgb(3 3 4 / .95), transparent 49%); }
+  }
+  @media (max-width: 380px) {
+    .field__strip :global(button) { width: 3.75rem; }
+    .field__caption h2 { font-size: var(--type-body); }
+  }
+  @media (max-height: 480px) and (orientation: landscape) {
+    .field__window { height: max(18rem, calc(100svh - var(--masthead-h))); }
+    .field__base { gap: .5rem; flex-wrap: nowrap; bottom: .75rem; }
+    .field__caption { flex: 1; }
+    .field__caption h2 { font-size: var(--type-body); }
+    .field__caption p { display: none; }
+    .field__tools { top: 0; }
+  }
+</style>

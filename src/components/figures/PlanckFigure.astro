@@ -1,0 +1,59 @@
+---
+import Button from "../ui/Button.astro";
+import FigureCaption from "./FigureCaption.astro";
+import Range from "../ui/Range.astro";
+/* 星と塵の黒体放射を比べる温度図。初期値の表は src/scripts/planck.ts が描画前に出す値と同じ。 */
+interface Props {
+  id: string;
+  no: string;
+  credit?: string;
+}
+const { id, no, credit } = Astro.props;
+const capId = `${id}-caption`;
+---
+<figure class="figure figure--chart" id={id} aria-labelledby={capId}>
+  <div class="chart" data-planck>
+    <div data-js-only hidden>
+      <p class="chart__label">相対強度（各曲線の最大値を1とする）</p>
+      <div class="chart__plot" data-planck-plot aria-hidden="true"></div>
+      <p class="chart__label chart__axis">波長（μm、対数目盛）</p>
+    </div>
+
+    <div class="chart__controls pico" data-js-only hidden>
+      <div class="chart__control chart__control--star">
+        <label for={`${id}-t-star`}><span>星の表面温度</span><output aria-live="off" for={`${id}-t-star`} data-planck-out="star">5,000 K</output></label>
+        <Range id={`${id}-t-star`} min="0" max="1000" step="1" data-planck-input="star" />
+      </div>
+      <div class="chart__control chart__control--dust">
+        <label for={`${id}-t-dust`}><span>塵の温度</span><output aria-live="off" for={`${id}-t-dust`} data-planck-out="dust">100 K</output></label>
+        <Range id={`${id}-t-dust`} min="0" max="1000" step="1" data-planck-input="dust" />
+      </div>
+    </div>
+
+    <p class="chart__presets pico" data-js-only hidden>
+      <Button data-planck-preset="dust30">塵を30 Kにする</Button>
+      <Button data-planck-preset="reset">初期値に戻す</Button>
+    </p>
+
+    <table class="chart__table">
+      <caption class="visually-hidden">黒体の温度ごとの、放射の山の波長と、NIRCam・MIRIの観測範囲に入るエネルギーの割合</caption>
+      <thead>
+        <tr><th scope="col">計算項目</th><th scope="col"><span class="swatch swatch--star"></span>星</th><th scope="col"><span class="swatch swatch--dust"></span>塵</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">温度</th><td data-cell="star-t">5,000 K</td><td data-cell="dust-t">100 K</td></tr>
+        <tr><th scope="row">ピーク波長</th><td data-cell="star-peak">0.58 μm</td><td data-cell="dust-peak">29 μm</td></tr>
+        <tr><th scope="row">NIRCamの範囲</th><td data-cell="star-nircam">72%</td><td data-cell="dust-nircam">0.1%未満</td></tr>
+        <tr><th scope="row">MIRIの範囲</th><td data-cell="star-miri">0.8%</td><td data-cell="dust-miri">23%</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <FigureCaption id={capId} no={no} credit={credit}><slot />
+    <noscript>JavaScriptが無効なため、グラフは表示されず、表は初期値（星5,000 K、塵100 K）のままです。</noscript>
+  </FigureCaption>
+</figure>
+<script>
+  import { initPlanck } from "../../scripts/planck";
+  document.querySelectorAll<HTMLElement>("[data-planck]").forEach(initPlanck);
+</script>

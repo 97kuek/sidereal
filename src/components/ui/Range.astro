@@ -1,0 +1,5 @@
+---
+import type { HTMLAttributes } from "astro/types";
+type Props = Omit<HTMLAttributes<"input">, "type"> & { id: string };
+---
+<input type="range" {...Astro.props} />

@@ -1,0 +1,52 @@
+---
+import Button from "../ui/Button.astro";
+import FigureCaption from "./FigureCaption.astro";
+/* 2枚の画像を境界で比べる図。左＝上に重ねる画像、右＝下の画像。 */
+interface Img { src: string; alt: string; width: number; height: number; label: string; short: string; }
+interface Props {
+  id: string;
+  no: string; // 例「図1」
+  left: Img;
+  right: Img;
+  credit?: string;
+  sliderLabel?: string;
+}
+const { id, no, left, right, credit, sliderLabel = `${left.label}と${right.label}の境界` } = Astro.props;
+const capId = `${id}-caption`;
+---
+<figure class="figure figure--compare" id={id} aria-labelledby={capId}>
+  <div class="compare" data-compare data-left-name={`${left.label}（${left.short}）`} data-right-name={`${right.label}（${right.short}）`}>
+    <div class="compare__frame">
+      <p class="compare__legend" aria-hidden="true">
+        <span><span data-side>左　</span>{left.label}</span>
+        <span><span data-side>右　</span>{right.label}</span>
+      </p>
+
+      <div class="compare__stage img-frame" data-compare-stage data-img-frame data-vt-stage>
+        <img class="compare__img" src={right.src} width={right.width} height={right.height} draggable="false" decoding="async" alt={right.alt}>
+        <div class="compare__top">
+          <img class="compare__img" src={left.src} width={left.width} height={left.height} draggable="false" decoding="async" alt={left.alt}>
+        </div>
+        <div class="compare__divider" data-js-only hidden>
+          <div class="compare__handle" data-compare-handle role="slider" tabindex="0"
+               aria-label={sliderLabel} aria-orientation="horizontal"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="drag-grip" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare__controls pico" role="group" aria-label="表示する画像" data-js-only hidden>
+        <Button data-compare-set="100" aria-pressed="false" aria-label={`${left.short}（${left.label}）だけ表示`}>{left.short}</Button>
+        <Button data-compare-set="50" aria-pressed="true" aria-label="左右半分ずつ表示" title="左右半分ずつ表示"><span class="split-images" aria-hidden="true"></span></Button>
+        <Button data-compare-set="0" aria-pressed="false" aria-label={`${right.short}（${right.label}）だけ表示`}>{right.short}</Button>
+      </div>
+      <p class="compare__status" data-compare-status data-js-only hidden></p>
+    </div>
+  </div>
+
+  <FigureCaption id={capId} no={no} credit={credit}><slot />
+    <noscript>JavaScriptが無効なため、左右半分ずつの表示で固定されています。</noscript>
+  </FigureCaption>
+</figure>
+<script is:inline src="/js/compare.js" defer></script>

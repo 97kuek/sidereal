@@ -1,0 +1,32 @@
+import webb from "../../docs/webb-sources.json";
+import hubble from "../../docs/hubble-sources.json";
+import solar from "../../docs/solar-sources.json";
+import type { ImageMetadata } from "astro";
+
+export const CC_BY = "https://creativecommons.org/licenses/by/4.0/";
+export const photos = [...webb, ...hubble, ...solar];
+export const agencies = [
+  { id: "esa-webb", label: "ESA/Webb" },
+  { id: "esa-hubble", label: "ESA/Hubble" },
+  { id: "nasa", label: "NASA" },
+  { id: "jpl", label: "NASA/JPL" },
+] as const;
+export function agencyOf(terms: string) {
+  if (terms.includes("esawebb.org")) return agencies[0];
+  if (terms.includes("esahubble.org")) return agencies[1];
+  if (terms.includes("jpl.nasa.gov")) return agencies[3];
+  return agencies[2];
+}
+
+// 校正時だけ私蔵写真を参照する。公開版で使用できるのは public/assets 内の写真のみ。
+const library = import.meta.env.DEV
+  ? import.meta.glob<ImageMetadata>("../../library/photos/*.jpg", { import: "default" })
+  : {};
+export async function photoFor(slug: string) {
+  const record = photos.find((photo) => photo.slug === slug);
+  if (!record) throw new Error(`写真台帳に未登録: ${slug}`);
+  const meta = await library[`../../library/photos/${slug}.jpg`]?.();
+  const original = meta?.src ?? `/assets/${slug}.jpg`;
+  const agency = agencyOf(record.terms);
+  return { ...record, meta, original, agency, esa: agency.id.startsWith("esa") };
+}

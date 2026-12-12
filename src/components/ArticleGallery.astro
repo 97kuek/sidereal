@@ -1,0 +1,333 @@
+---
+import { Image } from "astro:assets";
+import { type Article, articlePath, articleStatus, kickerOf, STATUS_LABEL } from "../lib/articles";
+import { photoFor, CC_BY } from "../lib/photos";
+import Button from "./ui/Button.astro";
+import TagLinks from "./TagLinks.astro";
+
+interface Props {
+  articles: Article[];
+  variant: "home" | "related";
+}
+const { articles, variant } = Astro.props;
+const home = variant === "home";
+const now = new Date();
+
+// 特集は冒頭の1枚だけ。重複は除く（下書きの有無で件数は変わる）
+const seen = new Set<string>();
+const unique = articles.filter((a) => !seen.has(a.id) && seen.add(a.id));
+const featured = home ? unique.find((a) => a.data.featured) : undefined;
+const list = (featured ? [featured, ...unique.filter((a) => a !== featured)] : unique)
+  .slice(0, home ? undefined : 3);
+
+const slides = await Promise.all(
+  list.map(async (a) => {
+    const slug = a.data.thumbnail ?? (a.data.featured ? "weic2218d" : undefined);
+    const href = articlePath(a);
+    const isFeatured = a === featured;
+    const photoHref = isFeatured && a.data.figureLink ? `${href}#${a.data.figureLink.id}` : href;
+    return {
+      a,
+      href,
+      photoHref,
+      isFeatured,
+      status: articleStatus(a, now),
+      photo: slug ? await photoFor(slug) : undefined,
+    };
+  }),
+);
+const Wrap = home ? "section" : "aside";
+const id = home ? "latest" : "related";
+const headingId = `${id}-heading`;
+---
+{slides.length > 0 && (
+  <Wrap id={id} class:list={["gallery", `gallery--${variant}`]} aria-labelledby={headingId} data-gallery>
+    <div class="gallery__head">
+      <h2 class="gallery__heading" id={headingId}>{home ? "特集と新着記事" : "次に読む"}</h2>
+      {home && (
+        <div data-view-switch role="group" aria-label="一覧の表示" hidden>
+          <Button data-view="photos" aria-pressed="true" aria-label="写真付き" title="写真付き" />
+          <Button data-view="titles" aria-pressed="false" aria-label="見出しのみ" title="見出しのみ" />
+        </div>
+      )}
+      <div class="gallery__controls" data-gallery-controls hidden>
+        <button type="button" class="gallery__arrow gallery__arrow--prev" aria-label="前の記事"></button>
+        <button type="button" class="gallery__arrow gallery__arrow--next" aria-label="次の記事"></button>
+      </div>
+    </div>
+
+    <div class="gallery__track swiper" data-gallery-track>
+      <ul class="swiper-wrapper">
+        {slides.map(({ a, href, photoHref, isFeatured, status, photo }) => (
+          <li class:list={["gallery__slide swiper-slide", isFeatured && "is-featured", status && `is-${status}`]}>
+            {photo && (
+              <a
+                class="gallery__photo"
+                data-vt-photo={isFeatured && photoHref !== href ? "" : undefined}
+                href={photoHref}
+                tabindex={isFeatured && photoHref !== href ? undefined : -1}
+                aria-hidden={isFeatured && photoHref !== href ? undefined : "true"}
+              >
+                {photo.meta ? (
+                  <Image
+                    src={photo.meta}
+                    alt={isFeatured && photoHref !== href ? a.data.figureLink!.label : ""}
+                    quality={92}
+                    widths={[640, 960, 1440]}
+                    sizes="(min-width: 1024px) 40vw, (min-width: 768px) 50vw, 90vw"
+                    loading={isFeatured ? "eager" : "lazy"}
+                  />
+                ) : (
+                  <img
+                    src={photo.original}
+                    alt={isFeatured && photoHref !== href ? a.data.figureLink!.label : ""}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </a>
+            )}
+            {home && (
+              <p class="gallery__meta">
+                <span>{kickerOf(a)}</span>
+                {status && <span class={`status status--${status}`}>{STATUS_LABEL[status]}</span>}
+              </p>
+            )}
+            <h3 class="gallery__title">
+              <a href={href}>{a.data.title}</a>
+              {!home && status && <span class={`status status--${status}`}>{STATUS_LABEL[status]}</span>}
+            </h3>
+            <TagLinks tags={a.data.tags} max={2} class="gallery__tags" />
+            {photo && (
+              <p class="gallery__credit">
+                <a href={photo.source}>{photo.title}</a>　{photo.credit}
+                {photo.esa && <>　<a href={CC_BY}>CC BY 4.0</a></>}
+                　一部トリミング
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+  </Wrap>
+)}
+
+<script>
+  import Swiper from "swiper";
+  import { A11y, Navigation } from "swiper/modules";
+  import "swiper/css";
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const root of document.querySelectorAll<HTMLElement>("[data-gallery]")) {
+    const track = root.querySelector<HTMLElement>("[data-gallery-track]");
+    const controls = root.querySelector<HTMLElement>("[data-gallery-controls]");
+    if (!track || !controls) continue;
+    const create = () => new Swiper(track, {
+      modules: [A11y, Navigation],
+      wrapperClass: "swiper-wrapper",
+      slidesPerView: track.querySelectorAll(".swiper-slide").length > 1 ? 1.12 : 1,
+      spaceBetween: 16,
+      speed: reduce ? 0 : 400,
+      watchOverflow: true,
+      breakpoints: { 768: { slidesPerView: 2, slidesPerGroup: 2, spaceBetween: 24 }, 1024: { slidesPerView: 3, slidesPerGroup: 3, spaceBetween: 28 } },
+      navigation: {
+        prevEl: controls.querySelector<HTMLElement>(".gallery__arrow--prev"),
+        nextEl: controls.querySelector<HTMLElement>(".gallery__arrow--next"),
+        disabledClass: "is-disabled",
+        lockClass: "is-locked",
+      },
+      a11y: {
+        prevSlideMessage: "前の記事",
+        nextSlideMessage: "次の記事",
+        firstSlideMessage: "最初の記事です",
+        lastSlideMessage: "最後の記事です",
+        slideLabelMessage: "{{index}} / {{slidesLength}}",
+        containerRoleDescriptionMessage: "記事ギャラリー",
+        itemRoleDescriptionMessage: "記事",
+      },
+    });
+    const group = root.querySelector<HTMLElement>("[data-view-switch]");
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>("button[data-view]"));
+    let swiper: Swiper | undefined;
+    let last = history.state?.galleryIndex ?? 0;
+    track.addEventListener("click", () => {
+      if (!swiper) return;
+      try { history.replaceState({ ...history.state, galleryIndex: swiper.activeIndex }, ""); } catch {}
+    });
+    const key = "sidereal:latest-view";
+    const wide = matchMedia("(min-width: 1024px)");
+    const apply = (view: string) => {
+      root.dataset.view = view;
+      const grid = wide.matches && !!group;
+      controls.hidden = grid || view === "titles";
+      buttons.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.view === view)));
+      if (controls.hidden) {
+        if (swiper) last = swiper.activeIndex;
+        swiper?.destroy(true, true);
+        swiper = undefined;
+      } else if (!swiper) {
+        swiper = create();
+        if (last) swiper.slideTo(last, 0);
+      }
+    };
+    let start = "photos";
+    if (group) {
+      group.hidden = false;
+      try { if (localStorage.getItem(key) === "titles") start = "titles"; } catch {}
+      buttons.forEach(b => b.onclick = () => {
+        const view = b.dataset.view!;
+        apply(view);
+        try { localStorage.setItem(key, view); } catch {}
+      });
+    }
+    apply(start);
+    wide.addEventListener("change", () => apply(root.dataset.view ?? "photos"));
+  }
+</script>
+
+<style>
+  .gallery { max-width: var(--page); padding: 0 var(--gutter); margin: 2.4rem auto 3rem; font-family: var(--font); }
+  .gallery--related { margin-top: 5rem; }
+  [data-view-switch] { display: flex; }
+  [data-view-switch] :global(button) {
+    display: grid; place-items: center; width: 44px; height: 44px; background: none;
+    cursor: pointer; padding: 0; border: none; color: var(--ink-2);
+  }
+  [data-view-switch] :global(button)::before {
+    content: ""; width: 20px; height: 20px; background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  [data-view-switch] :global([data-view=photos]) { --icon: url("lucide-static/icons/images.svg"); }
+  [data-view-switch] :global([data-view=titles]) { --icon: url("lucide-static/icons/list.svg"); }
+  [data-view-switch] :global([aria-pressed=true]) { box-shadow: inset 0 -1px currentColor; }
+  [data-view=titles] .gallery__track .swiper-wrapper { display: block; }
+  [data-view=titles] .gallery__slide { border-bottom: 1px solid var(--rule); padding: 1rem 0; }
+  [data-view=titles] :is(.gallery__photo, .gallery__credit), [data-view=titles] :global(.gallery__tags) { display: none; }
+  [data-view=titles] .gallery__slide.is-featured .gallery__title { font-size: var(--type-body); }
+  .gallery__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+    margin-bottom: 1.2rem;
+    padding-top: 0.7rem;
+    border-top: 3px solid var(--ink);
+  }
+  .gallery__heading {
+    margin: 0 auto 0 0;
+    font: 700 var(--type-body)/1.4 var(--font);
+    letter-spacing: 0.1em;
+  }
+  .gallery__controls { display: flex; gap: 0.2rem; }
+  .gallery__controls[hidden] { display: none; }
+  .gallery__arrow {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink-2);
+    cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+  }
+  .gallery__arrow::after {
+    content: "";
+    width: 22px;
+    height: 22px;
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  .gallery__arrow--prev { --icon: url("lucide-static/icons/arrow-left.svg"); }
+  .gallery__arrow--next { --icon: url("lucide-static/icons/arrow-right.svg"); }
+  .gallery__arrow:is(:hover, :focus-visible) { color: var(--accent); }
+  .gallery__arrow.is-disabled { opacity: .45; cursor: default; }
+  .gallery__controls:has(.is-locked) { display: none; }
+  @media (forced-colors: active) {
+    .gallery__arrow::after { forced-color-adjust: none; background: ButtonText; }
+  }
+
+  /* JSなし：グリッドで全件を読める */
+  .gallery__track { overflow: visible; }
+  .gallery:not([data-view=titles]) .gallery__track:not(.swiper-initialized) .swiper-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 2rem 1.75rem;
+    transform: none;
+  }
+  .gallery__track.swiper-initialized { overflow: hidden; }
+
+  .swiper-wrapper { margin: 0; padding: 0; list-style: none; }
+  .gallery__slide {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    border: 0;
+  }
+  .gallery__photo { display: block; overflow: hidden; margin-bottom: 0.7rem; }
+  .gallery__photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  .gallery__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.8em;
+    margin: 0 0 0.3rem;
+    font: var(--type-small)/1.5 var(--font);
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+  }
+  .gallery__meta .status { margin: 0; }
+  .gallery__title {
+    margin: 0 0 0.4rem;
+    font: 700 var(--type-body)/1.55 var(--font);
+  }
+  .gallery--home .is-featured .gallery__title { font-size: var(--type-title); line-height: 1.4; }
+  .gallery__title a { color: inherit; text-decoration: none; }
+  .gallery__title a:is(:hover, :focus-visible) { color: var(--accent); }
+  .gallery__photo:is(:hover, :focus-visible) + .gallery__meta + .gallery__title a,
+  .gallery__photo:is(:hover, :focus-visible) + .gallery__title a { color: var(--accent); }
+  .gallery__credit {
+    margin: 0;
+    padding-top: 0.6rem;
+    font: var(--type-small)/1.6 var(--font);
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+  }
+  .gallery__credit a { color: inherit; text-underline-offset: 0.2em; }
+  .gallery__credit a:is(:hover, :focus-visible) { color: var(--accent); }
+  @media (max-width: 520px) {
+    .gallery__head { column-gap: .25rem; }
+    .gallery__heading { letter-spacing: 0; }
+  }
+  @media (max-width: 350px) {
+    .gallery__heading { font-size: var(--type-small); }
+    .gallery__arrow, [data-view-switch] :global(button) { width: 38px; }
+  }
+  .gallery--related .gallery__track:has(li:only-child) .swiper-slide { width: min(100%, 30rem) !important; }
+  @media (max-width: 767px) {
+    .gallery__track.swiper-initialized .gallery__slide:not(.swiper-slide-active) > :global(:not(.gallery__photo)) {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .gallery__track.swiper-initialized .gallery__slide:focus-within > :global(:not(.gallery__photo)) { opacity: 1; }
+  }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .gallery__photo :global(img) { transition: transform 650ms var(--ease-expressive); }
+    .gallery__slide:has(.gallery__title a:hover, .gallery__photo:hover, a:focus-visible) .gallery__photo :global(img) {
+      transform: scale(1.045);
+    }
+    .gallery__arrow::after { transition: transform var(--motion-state) var(--ease-standard); }
+    .gallery__arrow--prev:enabled:hover::after { transform: translateX(-3px); }
+    .gallery__arrow--next:enabled:hover::after { transform: translateX(3px); }
+  }
+  .gallery__photo:focus-visible { outline-offset: -3px; }
+</style>

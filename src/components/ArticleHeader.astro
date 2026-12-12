@@ -1,0 +1,30 @@
+---
+import { type Article, articleStatus, kickerOf, STATUS_LABEL } from "../lib/articles";
+import { SITE, formatDate } from "../lib/site";
+import TagLinks from "./TagLinks.astro";
+
+interface Props { entry: Article; }
+const d = Astro.props.entry.data;
+const status = articleStatus(Astro.props.entry);
+---
+<header class:list={["article-head", status && `article-head--${status}`]}>
+  {status && (
+    <p class={`status-banner status-banner--${status}`} role="note">
+      <span class={`status status--${status}`}>{STATUS_LABEL[status]}</span>
+    </p>
+  )}
+  <p class="kicker">{kickerOf(Astro.props.entry)}</p>
+  <h1 class="article-head__title">{d.title}</h1>
+  {d.subtitle && <p class="article-head__subtitle">{d.subtitle}</p>}
+  <p class="article-head__dek">{d.lead ?? d.description}</p>
+  <p class="article-head__meta">
+    <time datetime={d.publishedAt.toISOString()}>{formatDate(d.publishedAt)}{status === "scheduled" && "（予定）"}</time>
+    {d.updatedAt && <span>更新 <time datetime={d.updatedAt.toISOString()}>{formatDate(d.updatedAt)}</time></span>}
+    <span>文：{d.author ?? SITE.editor}</span>
+  </p>
+  <TagLinks tags={d.tags} class="article-head__tags" />
+</header>
+
+<style is:global>
+  .article-head__tags { margin-top: 0.6rem; }
+</style>

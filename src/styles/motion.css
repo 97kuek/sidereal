@@ -1,0 +1,106 @@
+/* SIDEREAL 共通モーション。トークン（--motion-* / --ease-*）は BaseLayout が html に設定する。
+   方針：紙面の切替は短いクロスフェードだけ。共有要素遷移は「表紙の写真 → 図1の比較ステージ」直行時のみ。
+   view-transition-name は静的に付けず、js/theme.js が pageswap / pagereveal で該当時だけ付ける。 */
+
+/* ---------- ページ間遷移（Cross-document View Transitions） ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
+/* 通常：印刷面の短いクロスフェード（移動・拡大なし） */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-state);
+  animation-timing-function: var(--ease-standard);
+}
+
+/* 表紙の写真 → 同じ被写体の比較ステージ。theme.js が両側に sr-photo を付けたときだけ成立 */
+::view-transition-group(sr-photo) {
+  animation-duration: var(--motion-figure);
+  animation-timing-function: var(--ease-expressive);
+}
+::view-transition-old(sr-photo),
+::view-transition-new(sr-photo) {
+  animation-duration: var(--motion-figure);
+  animation-timing-function: var(--ease-expressive);
+  /* 縦横比の差で歪ませない */
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 配色切替（theme.js が押下時だけ document.startViewTransition を使い、html に .is-theme-fading を付ける） */
+html.is-theme-fading::view-transition-old(root),
+html.is-theme-fading::view-transition-new(root) {
+  animation-duration: var(--motion-control);
+  animation-timing-function: var(--ease-standard);
+}
+
+/* ---------- hover / focus：細い下線と文字色だけ ---------- */
+
+a,
+.theme-toggle,
+.article-item__title,
+.older__summary {
+  transition:
+    color var(--motion-quick) var(--ease-standard),
+    text-decoration-color var(--motion-quick) var(--ease-standard),
+    border-color var(--motion-quick) var(--ease-standard);
+}
+
+/* ナビ：現在ページ以外は hover / focus で細い下線を淡く出す */
+.masthead__nav a:not([aria-current="page"]):focus-visible { border-bottom-color: var(--rule); }
+@media (hover: hover) and (pointer: fine) {
+  .masthead__nav a:not([aria-current="page"]):hover { border-bottom-color: var(--rule); }
+}
+
+/* 本文・表紙のテキストリンク：下線色を文字色に寄せる */
+.article-body a:focus-visible,
+.cover__meta a:focus-visible,
+.cover__visual > a:focus-visible .cover__figure { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .article-body a:hover,
+  .cover__meta a:hover,
+  .cover__visual > a:hover .cover__figure { text-decoration-color: currentColor; }
+}
+
+/* 記事一覧：キーボードでも hover と同じ文字色に */
+.article-item:focus-visible .article-item__title { color: var(--accent); }
+
+/* ---------- 動きを減らす設定：すべて即時 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Chrome の View Progress Timeline。関連記事とフッターは読了位置に含めない。 */
+@supports (animation-timeline: view()) and (animation-range: contain) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .story { view-timeline-name: --article; }
+    .reading-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 5;
+      height: 2px;
+      background: var(--accent);
+      pointer-events: none;
+      transform-origin: left;
+      animation: reading-progress auto linear both;
+    }
+    /* 短縮形にタイムライン名をまとめない。 */
+    .story > .reading-progress {
+      animation-timeline: --article;
+      animation-range: contain 0% contain 100%;
+    }
+  }
+}
+@keyframes reading-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

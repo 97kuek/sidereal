@@ -1,0 +1,238 @@
+---
+/* サイト内検索。記事本文は HTML に含めず、開いたときだけ /search-index.json を読む。 */
+---
+<dialog id="site-search" class="search" aria-labelledby="site-search-title">
+  <div class="search__panel">
+    <div class="search__head">
+      <h2 id="site-search-title" class="search__title">サイト内検索</h2>
+      <button type="button" class="search__close" data-search-close>閉じる</button>
+    </div>
+    <form class="search__form" role="search" data-search-form>
+      <label class="visually-hidden" for="site-search-input">検索語</label>
+      <input
+        id="site-search-input"
+        class="search__input"
+        type="search"
+        name="q"
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="search"
+        placeholder="記事名・本文・タグを検索"
+        aria-describedby="site-search-status"
+      />
+    </form>
+    <button type="button" class="search__tag" data-search-tag hidden></button>
+    <p id="site-search-status" class="search__status" role="status" aria-live="polite" data-search-status></p>
+    <button type="button" class="search__retry" data-search-retry hidden>再読み込み</button>
+    <ul class="search__results" data-search-results></ul>
+  </div>
+</dialog>
+
+<script>
+  import { sitePath } from "../lib/site";
+  type Item = { u: string; t: string; c: string; g: string[]; x: string; s?: string };
+  type Entry = Item & { hay: string; tags: string[] };
+
+  const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+
+  const dialog = document.getElementById("site-search") as HTMLDialogElement | null;
+  if (dialog && typeof dialog.showModal === "function") init(dialog);
+
+  function init(dialog: HTMLDialogElement) {
+    const input = dialog.querySelector<HTMLInputElement>(".search__input")!;
+    const form = dialog.querySelector<HTMLFormElement>("[data-search-form]")!;
+    const status = dialog.querySelector<HTMLElement>("[data-search-status]")!;
+    const list = dialog.querySelector<HTMLUListElement>("[data-search-results]")!;
+    const tagNote = dialog.querySelector<HTMLElement>("[data-search-tag]")!;
+    const retry = dialog.querySelector<HTMLButtonElement>("[data-search-retry]")!;
+    const openers = document.querySelectorAll<HTMLButtonElement>("[data-search-open]");
+
+    let entries: Entry[] | null = null;
+    let loading: Promise<Entry[]> | null = null;
+    let failed = false;
+    let tag: string | null = null; // 正規化済み
+    let opener: HTMLElement | null = null;
+
+    function load(): Promise<Entry[]> {
+      if (entries) return Promise.resolve(entries);
+      if (!loading) {
+        loading = fetch(sitePath("/search-index.json"), { headers: { Accept: "application/json" } })
+          .then((r) => {
+            if (!r.ok) throw new Error(String(r.status));
+            return r.json();
+          })
+          .then((data: { articles: Item[] }) => {
+            entries = data.articles.map((a) => ({
+              ...a,
+              tags: a.g.map(norm),
+              hay: norm([a.t, a.c, a.g.join(" "), a.x].join(" ")),
+            }));
+            return entries;
+          })
+          .catch((e) => {
+            loading = null; // 次に開いたとき・再読み込みで再試行
+            throw e;
+          });
+      }
+      return loading;
+    }
+
+    function setStatus(text: string) {
+      status.textContent = text;
+    }
+
+    function render() {
+      list.replaceChildren();
+      retry.hidden = !failed;
+      if (failed) {
+        setStatus("検索データを読み込めませんでした。通信状況を確かめて、再読み込みしてください。");
+        return;
+      }
+      if (!entries) {
+        setStatus("読み込み中…");
+        return;
+      }
+      const terms = norm(input.value).split(" ").filter(Boolean);
+      if (terms.length === 0 && !tag) {
+        setStatus("");
+        return;
+      }
+      const hits = entries.filter(
+        (e) => (!tag || e.tags.includes(tag)) && terms.every((t) => e.hay.includes(t)),
+      );
+      setStatus(hits.length ? `${hits.length}件の記事` : "該当する記事はありません。");
+      for (const e of hits) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.className = "search__hit";
+        a.href = e.u;
+        const title = document.createElement("span");
+        title.className = "search__hit-title";
+        title.textContent = e.t;
+        const meta = document.createElement("span");
+        meta.className = "search__hit-meta";
+        meta.textContent = e.c;
+        if (e.s) {
+          const st = document.createElement("span");
+          st.className = "search__hit-status";
+          st.textContent = e.s;
+          meta.append("　", st);
+        }
+        a.append(title, meta);
+        const bodyTerm = terms.find(term => !norm(e.t).includes(term) && norm(e.x).includes(term));
+        if (bodyTerm) {
+          const snippet = document.createElement("span");
+          const body = e.x.normalize("NFKC").replace(/\s+/g, " ");
+          const at = body.toLowerCase().indexOf(bodyTerm);
+          const start = Math.max(0, at - 13);
+          const end = at + bodyTerm.length + 22;
+          snippet.textContent = (start ? "…" : "") + body.slice(start, end) + (end < body.length ? "…" : "");
+          a.append(snippet);
+        }
+        li.append(a);
+        list.append(li);
+      }
+    }
+
+    function start() {
+      failed = false;
+      render();
+      load().then(render, () => {
+        failed = true;
+        render();
+      });
+    }
+
+    function open(from: HTMLElement | null, withTag: string | null = null) {
+      if (dialog.open) return;
+      opener = from;
+      tag = withTag ? norm(withTag) : null;
+      if (withTag) {
+        tagNote.textContent = `#${withTag}　解除`;
+        tagNote.hidden = false;
+      } else {
+        tagNote.textContent = "";
+        tagNote.hidden = true;
+      }
+      dialog.showModal();
+      if (withTag) dialog.querySelector<HTMLButtonElement>("[data-search-close]")?.focus();
+      else input.focus();
+      start();
+    }
+
+    function clearSaved() {
+      try { history.replaceState({ ...history.state, siteSearch: null }, ""); } catch {}
+    }
+    tagNote.onclick = () => {
+      clearTag();
+      tag = null;
+      tagNote.hidden = true;
+      input.focus();
+      render();
+    };
+    function clearTag() {
+      if (tag !== null) {
+        // URL から tag だけを外す（他のパラメータ・ハッシュは残す）
+        const url = new URL(location.href);
+        if (url.searchParams.has("tag")) {
+          url.searchParams.delete("tag");
+          try { history.replaceState(history.state, "", url.href); } catch {}
+        }
+      }
+    }
+    dialog.addEventListener("close", () => {
+      clearTag();
+      clearSaved();
+      tag = null;
+      input.value = "";
+      list.replaceChildren();
+      setStatus("");
+      const back = opener && opener.isConnected ? opener : openers[0];
+      opener = null;
+      back?.focus();
+    });
+
+    // 外側（::backdrop）のクリックで閉じる。パネル内のクリックは対象外
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.querySelector("[data-search-close]")!.addEventListener("click", () => dialog.close());
+    retry.addEventListener("click", () => {
+      start();
+      input.focus();
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !e.isComposing) {
+        e.preventDefault();
+        dialog.close();
+      }
+    });
+    input.addEventListener("input", render);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      dialog.querySelector<HTMLAnchorElement>(".search__hit")?.focus();
+    });
+    openers.forEach((b) => b.addEventListener("click", () => open(b)));
+
+    // 記事を離れずにタグで探し、閉じたら同じ場所から読み続ける。
+    for (const link of document.querySelectorAll<HTMLAnchorElement>(".tag-links a")) {
+      link.addEventListener("click", e => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        open(link, new URL(link.href).searchParams.get("tag"));
+      });
+    }
+    list.addEventListener("click", () => {
+      const siteSearch = { q: input.value, tag };
+      try { history.replaceState({ ...history.state, siteSearch }, ""); } catch {}
+    });
+    const saved = history.state?.siteSearch;
+    if (saved && typeof saved.q === "string") {
+      input.value = saved.q;
+      open(null, saved.tag);
+    }
+    // ?tag=... で開かれたとき
+    const initialTag = new URLSearchParams(location.search).get("tag");
+    if (initialTag && initialTag.trim()) open(null, initialTag.trim());
+  }
+</script>
