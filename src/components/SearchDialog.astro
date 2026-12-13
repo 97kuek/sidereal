@@ -95,10 +95,7 @@
         return;
       }
       const terms = norm(input.value).split(" ").filter(Boolean);
-      if (terms.length === 0 && !tag) {
-        setStatus("");
-        return;
-      }
+      // 未入力時は全件を新着順に並べ、表紙から外れた記事も探せるようにする。
       const hits = entries.filter(
         (e) => (!tag || e.tags.includes(tag)) && terms.every((t) => e.hay.includes(t)),
       );
@@ -214,7 +211,10 @@
       e.preventDefault();
       dialog.querySelector<HTMLAnchorElement>(".search__hit")?.focus();
     });
-    openers.forEach((b) => b.addEventListener("click", () => open(b)));
+    openers.forEach((b) => {
+      b.hidden = false;
+      b.addEventListener("click", () => open(b));
+    });
 
     // 記事を離れずにタグで探し、閉じたら同じ場所から読み続ける。
     for (const link of document.querySelectorAll<HTMLAnchorElement>(".tag-links a")) {

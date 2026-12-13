@@ -3,11 +3,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ArticleGallery from "../components/ArticleGallery.astro";
 import SkyCover from "../components/SkyCover.astro";
 import DeepField from "../components/DeepField.astro";
-import { getPublishedArticles, pickFeatured } from "../lib/articles";
+import { getReleasedArticles, pickFeatured } from "../lib/articles";
 import { siteJsonLd } from "../lib/seo";
 import { SITE } from "../lib/site";
-const articles = await getPublishedArticles();
+const articles = await getReleasedArticles();
 const feature = pickFeatured(articles);
+// 表紙の掲載順。過去記事や下書きの表示範囲は検索と関連記事で別に扱う。
+const picks = ["mars-sunset", "moon-illusion", "earthrise-orbit"];
+const stories = picks.map(id => {
+  const article = articles.find(a => a.id === id);
+  if (!article || article === feature) throw new Error("Invalid cover selection: " + id);
+  return article;
+});
 ---
 <BaseLayout
   title={`${SITE.name}｜${SITE.tagline}`}
@@ -21,5 +28,5 @@ const feature = pickFeatured(articles);
   <SkyCover />
   <DeepField />
   {feature && <ArticleGallery articles={[feature]} variant="feature" />}
-  <ArticleGallery articles={articles.filter(a=>a !== feature)} variant="home" />
+  <ArticleGallery articles={stories} variant="home" />
 </BaseLayout>
